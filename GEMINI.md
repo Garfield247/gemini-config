@@ -46,6 +46,13 @@
 12. 🚨 **严禁聊天流复述工件正文 (Zero Artifact Echoing)**：
     - 在创建或更新了 `implementation_plan.md`、`walkthrough.md` 或项目文档后，**严禁在对话回复中将 Markdown 正文重复输出一遍**；
     - 对话流仅需输出标准可点击工件指针（`👉 详见 [filename](file:///path)`）并高密度提炼 1~2 个待决策卡点；在纯 CLI 交互模式下，主动执行系统 `open -a Typora` 或 `open -a "Google Chrome"` 为用户唤起弹窗预览，杜绝一切低价值生成 Token 浪费。
+13. 🚨 **信息价值分级与阅后即焚分流铁律 (Lifecycle Triage & Ephemeral Offloading)**：
+    - **严禁多维杂项污染核心主干**：写周报、技术栈深度对比、发散灵感与临时工具转换等非核心代码开发主线诉求，严禁在主会话长篇平铺，杜绝上下文毒化与意图漂移；
+    - **四级生命周期治理 SOP**：
+      - **L0 瞬态/临时排障**：Subagent 消化或执行完闭环即焚，不留过程废料；
+      - **L1 知识调研/技术栈对比**：实体化即焚（落盘写入 `docs/research/`，会话仅留 3 句高密度结论与指针）；
+      - **L2 行政交付/周报**：外置交付（落盘 `reports/` 触发本地弹窗，会话零复述）；
+      - **临时灵感分流**：1~2 句话追加存入 `.agents/BACKLOG.md` 暂存池，主干保持绝对聚焦。
 
 # 4. 标准任务执行闭环 (The Execution Loop)
 
