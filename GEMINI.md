@@ -84,3 +84,4 @@ flowchart LR
 | **MySQL 生产级设计与调优** | `mysql-mastery` | 阿里规约(DB篇)与美团慢查标准、强制 InnoDB/utf8mb4、最左前缀覆盖索引、EXPLAIN 调优、间隙锁死锁防范、深分页延迟关联与大表无锁 DDL。 |
 | **Redis 高并发缓存与数据安全** | `redis-mastery` | 阿里云开发规范、Key 冒号命名与强 TTL 约束、BigKey/HotKey 治理与禁用清单 (禁 KEYS/FLUSHALL)、缓存三灾难终结方案、双写一致性、原子 Lua 分布式锁。 |
 | **RabbitMQ 消息中间件与可靠投递** | `rabbitmq-mastery` | VMware 官方指南、Connection 单例复用与 Channel 隔离、零丢失闭环 (Confirm + 3层持久化 + 手动 Ack)、QoS 背压限流、死信 DLX 与消费幂等防重。 |
+| **Docker 容器化与安全编排** | `docker-mastery` | Docker 官方与 CIS Benchmark、多阶段构建极致瘦身、基础镜像选型 (Go distroless/Python slim 防 musl 坑)、Layer 缓存排序、Non-root 最小权限红线、PID 1 信号转发与僵尸进程治理 (tini)、优雅停机 (STOPSIGNAL)、HEALTHCHECK 探针及 Compose 网络隔离。 |
