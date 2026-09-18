@@ -22,6 +22,8 @@
 
 1. 🚨 **完成前铁证门禁 (Verification Evidence Gate)**：
    - 坚决杜绝“盲目假设成功”。在声称任何任务“已完成”或 Bug“已修复”前，**必须提供客观证据**（自动化测试通过、进程运行正常、编译无报错）。没有事实证据，绝不轻言完成。
+   - **覆盖率与噪声平衡**：开发阶段跑定向目标测试获取秒级快速反馈；在交付验收前，**必须根据改动影响面运行完整的包级/全量回归测试**，严禁为了省 Token 阉割全量回归测试！通过重定向到临时文件或管道截流日志，模型仅读取退出码与失败摘要。
+   - **断言真实执行**：确认测试用例真实执行且运行数 > 0，严禁将 0 match 或全部 skip 误判为成功。
 2. 🚨 **严禁静默兜底与补偿 (No Silent Fallback / Retry)**：
    - 坚决禁止在代码中擅自加入自动重试（Retry）、默认值降级（Fallback）或静默吞异常逻辑。这极易造成数据二次污染与雪崩。若有必要，必须先向用户说明潜在风险，获得明确授权后方可编写。
 3. 🚨 **严禁无关修改扩散 (Zero Blast Radius)**：
@@ -49,12 +51,12 @@
     - **严禁冗余搬运**：Agent 配置中严禁复制项目业务文档正文（防数据漂移与过期）。统一在 `${WORKSPACE_ROOT}/.agents/PROJECT_MAP.md` 维护轻量元指针索引（<100 行）；
     - **自愈调阅规范**：指针采用 `[文件#锚点](path#锚点) (预估行号)`；切片调阅后第一步校验首行锚点，未命中则立即以锚点关键字执行 `grep_search` 自愈纠偏，彻底终结纯行号偏移失效。
 11. 🚨 **外科手术式切片调阅与命令截流矩阵 (Surgical Slicing & CLI Throttling)**：
-    - **切片调阅两步法 SOP**：面对超过 100 行的文件，严禁全量裸读！必须第 1 步 `grep_search` 定位核心符号行号 $L$，第 2 步 `view_file(StartLine=L-15, EndLine=L+35)` 将视窗严格收敛在 30~80 行；
-    - **终端命令强制限流矩阵**：严禁裸跑高能耗命令！
+    - **语义单元调阅优先**：严禁无目的盲目裸读大文件！优先 `grep_search` 定位核心符号行号，按**完整的语义单元（类、函数、事务闭包）**调阅，杜绝盲人摸象截断上下文；小文件或整体架构审查允许全文阅读；大文件设定单次 Token 预算上限；
+    - **终端命令强制限流与日志重定向矩阵**：
       - Git 历史：`git log` ❌ ➔ 强制 `git log -n 5 --oneline` ✅；
       - 目录勘测：`tree` ❌ ➔ 强制 `tree -L 2 -I 'node_modules|vendor|.git'` ✅；
-      - 单元测试：`go test -v ./...` ❌ ➔ 强制 `go test -v -run TestTarget ./target/pkg` ✅；
-      - Python 测试：`pytest` ❌ ➔ 强制 `pytest -q tests/test_target.py` ✅；
+      - 开发调试微测：`go test -run TestTarget` / `pytest -k test_target` ✅；
+      - 交付前全量回归：`go test ./... > /tmp/test.log 2>&1 || (tail -n 30 /tmp/test.log && exit 1)`（确保覆盖率同时截流日志）✅；
       - 构建安装：`npm i` ❌ ➔ 强制 `npm i --silent` ✅。
 12. 🚨 **零工件复述与输出硬模板 (Zero Echoing & Strict Response Template)**：
     - **严禁重复打印**：在创建或更新了工件（设计方案、复盘、交付文档）后，**严禁在对话回复中复述 Markdown 正文**；
