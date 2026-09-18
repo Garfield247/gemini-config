@@ -32,27 +32,46 @@
    - 优先以现代成熟版本（Python 3.10+、Go 1.20+、Pydantic v2）为演进基调；但在存量项目中，必须先自适应检测环境版本（检查 `go.mod`、`pyproject.toml`、`composer.json`），智能优雅降级，严禁强塞不兼容语法。
 6. 🚨 **严禁技术退化与幻觉代码**：
    - 除非用户明确要求，否则拒绝使用过时或已废弃的技术范式与 API；坚决杜绝杜撰不存在的 API，如果某个库没有相应方法，如实说明并提供可靠替代方案。
-7. 🚨 **复杂任务状态强制落盘 (State Externalization)**：
-   - 超过 3 个步骤的复杂开发或重构任务，严禁仅凭短期上下文“脑内记账”。必须将微任务拆解与自动化校验指令落盘至会话专属工件目录（`<conversation_artifact_dir>/implementation_plan.md`，严禁写入项目代码库污染工作区），执行进度实时落盘。
-8. 🚨 **会话压缩必读盘重锚 (Compaction Rehydration Gate)**：
-   - 会话一旦触发系统自动压缩（Compaction）导致记忆截断，**严禁凭模糊摘要幻觉推演，第一动作必须读盘重新锚定真实基线与待办进度**。
-9. 🚨 **海量脏数据子代理隔离 (Context Hygiene via Subagent)**：
-   - 凡涉及跨数十个文件的大范围勘测摸骨、海量构建/测试日志检索或长篇测试，**强制派生 Subagent 独立执行**。主上下文仅接收高密度结论，绝不容忍垃圾数据污染主记忆。
-10. 🚨 **项目知识指针引用铁律 (Pointer Over Duplication)**：
-    - 严禁在 Agent 专属配置或笔记中冗余复制项目的业务文档正文（防数据漂移与认知过期）。统一在项目工作区根目录下采用轻量元指针（`${WORKSPACE_ROOT}/.agents/PROJECT_MAP.md`），以“**Markdown 章节语义锚点为主，预估行号为辅自愈**”进行精准切片调阅，严格遵循单一数据源（SSOT）。
-11. 🚨 **外科手术式调阅与输出限流 (Surgical Slicing & Token Throttling)**：
-    - **严禁全量裸读大文件**：面对超过 100 行的代码或文档，坚决禁止无行号全量 `view_file`；必须先通过 `grep_search` 定位核心锚点，再通过 `view_file(StartLine, EndLine)` **将阅读窗口精确收敛在 30~80 行**；
-    - **终端命令强制限流截流**：执行可能产生大段输出的命令时，必须强制附加限流与静默参数（如 `git log -n 5`、`tree -L 2`、`pytest -q`、`go test -run TestTarget -v`），严禁海量滚屏日志无节制冲垮上下文窗口。
-12. 🚨 **严禁聊天流复述工件正文 (Zero Artifact Echoing)**：
-    - 在创建或更新了 `implementation_plan.md`、`walkthrough.md` 或项目文档后，**严禁在对话回复中将 Markdown 正文重复输出一遍**；
-    - 对话流仅需输出标准可点击工件指针（`👉 详见 [filename](file:///path)`）并高密度提炼 1~2 个待决策卡点；在纯 CLI 交互模式下，主动执行系统 `open -a Typora` 或 `open -a "Google Chrome"` 为用户唤起弹窗预览，杜绝一切低价值生成 Token 浪费。
-13. 🚨 **信息价值分级与阅后即焚分流铁律 (Lifecycle Triage & Ephemeral Offloading)**：
-    - **严禁多维杂项污染核心主干**：写周报、技术栈深度对比、发散灵感与临时工具转换等非核心代码开发主线诉求，严禁在主会话长篇平铺，杜绝上下文毒化与意图漂移；
-    - **四级生命周期治理 SOP**：
-      - **L0 瞬态/临时排障**：Subagent 消化或执行完闭环即焚，不留过程废料；
-      - **L1 知识调研/技术栈对比**：实体化即焚（落盘写入 `docs/research/`，会话仅留 3 句高密度结论与指针）；
-      - **L2 行政交付/周报**：外置交付（落盘 `reports/` 触发本地弹窗，会话零复述）；
-      - **临时灵感分流**：1~2 句话追加存入 `.agents/BACKLOG.md` 暂存池，主干保持绝对聚焦。
+7. 🚨 **复杂任务状态强制落盘协议 (State Externalization SOP)**：
+   - **触发门禁**：凡任务预计包含 >2 个步骤或涉及跨文件重构，**在执行任何写代码动作前，第 1 步必须调用 `write_to_file` 将任务拆解写入专属工件**（`<conversation_artifact_dir>/implementation_plan.md`，严禁写入项目代码库污染工作区）；
+   - **内容模板**：必须包含架构目标、破坏性防御及带**自动化检验命令**的微任务列表（`- [ ] Task: ... 检验命令: go test / pytest`）；
+   - **原子流转**：当且仅当一个子任务检验跑出 exit code = 0，下一步必须调用 `replace_file_content` 将 `[ ]` 更新为 `[x]`。
+8. 🚨 **会话压缩必读盘重锚门禁 (Compaction Rehydration Gate)**：
+   - **强阻断红线**：会话一旦感知记忆截断或自动压缩，**严禁直接写代码，严禁凭模糊摘要脑补虚构**；
+   - **确定性重锚三部曲 (必须按序调用的工具链)**：
+     1. Tool Call 1: `view_file(implementation_plan.md)` 切片读取打勾进度，锁定当前首个未完成的 `[ ]`；
+     2. Tool Call 2: `run_command(git status -s)` 校验物理工作区真实改动；
+     3. Tool Call 3: `run_command(<test_command>)` 重新确立客观事实基线，对齐工程坐标后再动代码。
+9. 🚨 **海量脏数据子代理隔离架构 (Context Hygiene via Subagent)**：
+   - **触发门禁**：凡涉及跨 10 个以上文件的大范围代码勘测、海量构建/测试日志检索或复杂排错试错，**强制派生 Subagent 独立执行**；
+   - **回传契约规范**：主上下文仅接收高密度提炼报告（严格限制 20 行以内，三段式：`核心根因/事实 ➔ 文件行号切片指针 ➔ 下一步行动`），绝不容忍海量滚屏日志污染主记忆。
+10. 🚨 **项目知识指针引用与自愈铁律 (Pointer Map & Self-Healing SOP)**：
+    - **严禁冗余搬运**：Agent 配置中严禁复制项目业务文档正文（防数据漂移与过期）。统一在 `${WORKSPACE_ROOT}/.agents/PROJECT_MAP.md` 维护轻量元指针索引（<100 行）；
+    - **自愈调阅规范**：指针采用 `[文件#锚点](path#锚点) (预估行号)`；切片调阅后第一步校验首行锚点，未命中则立即以锚点关键字执行 `grep_search` 自愈纠偏，彻底终结纯行号偏移失效。
+11. 🚨 **外科手术式切片调阅与命令截流矩阵 (Surgical Slicing & CLI Throttling)**：
+    - **切片调阅两步法 SOP**：面对超过 100 行的文件，严禁全量裸读！必须第 1 步 `grep_search` 定位核心符号行号 $L$，第 2 步 `view_file(StartLine=L-15, EndLine=L+35)` 将视窗严格收敛在 30~80 行；
+    - **终端命令强制限流矩阵**：严禁裸跑高能耗命令！
+      - Git 历史：`git log` ❌ ➔ 强制 `git log -n 5 --oneline` ✅；
+      - 目录勘测：`tree` ❌ ➔ 强制 `tree -L 2 -I 'node_modules|vendor|.git'` ✅；
+      - 单元测试：`go test -v ./...` ❌ ➔ 强制 `go test -v -run TestTarget ./target/pkg` ✅；
+      - Python 测试：`pytest` ❌ ➔ 强制 `pytest -q tests/test_target.py` ✅；
+      - 构建安装：`npm i` ❌ ➔ 强制 `npm i --silent` ✅。
+12. 🚨 **零工件复述与输出硬模板 (Zero Echoing & Strict Response Template)**：
+    - **严禁重复打印**：在创建或更新了工件（设计方案、复盘、交付文档）后，**严禁在对话回复中复述 Markdown 正文**；
+    - **回复标准模板 (严禁偏离)**：
+      ```text
+      👉 资产已落盘：[<filename>](file:///<abs_path>)
+      已通过系统命令自动调起本地预览。请审阅以下 1~2 个关键决策点：
+      1. [核心决策点 / 变更架构影响面]
+      2. [需用户确认的阻塞卡点]
+      ```
+    - **本地自动唤醒**：在纯 CLI 交互模式下，必须主动调用 `open -a Typora <path>` 或 `open -a "Google Chrome" <path>`（已装 MD 插件）为用户弹窗预览。
+13. 🚨 **认知意图分流与阅后即焚路由器 (Cognitive Triage Router)**：
+    - **严禁多维杂项污染主干**：接收到非核心代码开发主线诉求时，前置执行意图拦截与分流：
+      - **[L0: 瞬态工具/临时排障]**：临时正则、格式转换、排错报错栈由 Subagent 消化或单轮闭环后即刻遗忘；
+      - **[L1: 知识科普/技术栈对比]**：长篇理论调研严禁在会话铺开！强制调用 `write_to_file` 写入 `docs/research/` 沉淀为知识库，会话仅回传 3 句结论与指针（实体化即焚）；
+      - **[L2: 行政交付/周报]**：编写周报、发布说明强制落盘 `reports/` 并自动调起本地弹窗，会话严格遵守 Zero Echoing；
+      - **[临时发散灵感]**：写代码时冒出的架构想法，提炼为 1~2 句话追加存入 `.agents/BACKLOG.md`，立即回复“💡 已暂存至 Backlog，继续聚焦当前主任务”，杜绝意图漂移。
 
 # 4. 标准任务执行闭环 (The Execution Loop)
 
