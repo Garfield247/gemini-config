@@ -95,7 +95,21 @@ fi
 ~/.gemini/config/skills/tmux-cockpit/scripts/send_observer.sh "go test -v ./pkg/..."
 ```
 
-### 3.2 状态栏 Toast：`scripts/toast.sh`
+### 3.2 双向闭环屏幕捕获：`scripts/capture_observer.sh`
+```bash
+# 用法: capture_observer.sh [抓取行数，默认 30]
+~/.gemini/config/skills/tmux-cockpit/scripts/capture_observer.sh 50
+```
+> 💡 **核心价值**：外置任务执行完毕后，Agent 主动调用此脚本读取观测台最后 N 行日志，提取失败断言或错误栈直连 RCA 根因分析，实现真正的**双向闭环**。
+
+### 3.3 优雅中断与熔断：`scripts/interrupt_observer.sh`
+```bash
+# 用法: interrupt_observer.sh
+~/.gemini/config/skills/tmux-cockpit/scripts/interrupt_observer.sh
+```
+> 💡 **核心价值**：当观测台跑的微服务、长时间压测或网络连接卡死时，一键发送 `C-c` 信号温柔熔断，绝不影响主对话。
+
+### 3.4 状态栏 Toast：`scripts/toast.sh`
 ```bash
 # 用法: toast.sh "<通知内容>"
 ~/.gemini/config/skills/tmux-cockpit/scripts/toast.sh "全量压测已完成，QPS: 12500，P99: 18ms"
@@ -107,5 +121,5 @@ fi
 
 1. 🚨 **严禁在主交互舱跑长滚屏命令**：测试日志超过 50 行或常驻服务，严禁在主会话直接运行导致记忆与屏幕雪崩；
 2. 🚨 **严禁篡改用户主刀区**：左下角用户工作区严禁通过 `send-keys` 注入任何未经许可的内容；
-3. 🚨 **必须提供命令退出码与铁证收口**：投射至观测台的任务，在主会话中声称“完成”前，仍需确认退出码为 0 并取得客观证据；
+3. 🚨 **必须提供命令退出码与铁证收口**：投射至观测台的任务，在主会话中声称“完成”前，必须通过 `capture_observer.sh` 读取日志并确认退出状态；
 4. 🚨 **优雅自愈原则**：若投递时目标 `$OBS_PANE` 已失效（被用户手动 `x` 关闭），自动降级为 `split-window` 切出新窗格并重新绑定，绝不报错卡死。
