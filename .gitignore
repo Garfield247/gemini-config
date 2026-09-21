@@ -23,3 +23,5 @@
 *.log
 /config/skills/dingtalk-weekly-report/
 /config/projects/
+__pycache__/
+*.py[cod]

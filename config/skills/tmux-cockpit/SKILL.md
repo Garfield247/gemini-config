@@ -115,6 +115,29 @@ fi
 ~/.gemini/config/skills/tmux-cockpit/scripts/toast.sh "全量压测已完成，QPS: 12500，P99: 18ms"
 ```
 
+### 3.5 [标杆 2] 动态工兵舱派发：`scripts/spawn_worker.sh`
+```bash
+# 用法: spawn_worker.sh <worker_name> "<command>"
+~/.gemini/config/skills/tmux-cockpit/scripts/spawn_worker.sh "stress-tester" "go run scripts/stress_tester/main.go -c 100"
+```
+> 💡 **核心价值**：借鉴 `agtx` 黑板模式，主控一键切出工兵窗格挂机执行并行任务，主控会话无需等待，保持思考流。
+
+### 3.6 [标杆 2] 工兵舱日志回收与销毁：`scripts/reap_worker.sh`
+```bash
+# 用法: reap_worker.sh <pane_id>
+~/.gemini/config/skills/tmux-cockpit/scripts/reap_worker.sh "%25"
+```
+> 💡 **核心价值**：异步提取工兵舱最终输出产物后自动安全销毁窗格，实现资源零残留自闭环。
+
+### 3.7 [标杆 3] 声明式战斗舱管理与自愈中枢：`scripts/cockpit_manager.py`
+```bash
+# 1. 结构化 JSON 查看当前战斗舱全部窗格状态 (尺寸、PID、前台命令、活跃窗格)
+~/.gemini/config/skills/tmux-cockpit/scripts/cockpit_manager.py status
+
+# 2. 智能拓扑自愈 (若观测台或窗格受损，秒级重建自愈)
+~/.gemini/config/skills/tmux-cockpit/scripts/cockpit_manager.py heal
+```
+
 ---
 
 # 4. 防御性工程红线 (Redlines)
@@ -122,4 +145,5 @@ fi
 1. 🚨 **严禁在主交互舱跑长滚屏命令**：测试日志超过 50 行或常驻服务，严禁在主会话直接运行导致记忆与屏幕雪崩；
 2. 🚨 **严禁篡改用户主刀区**：左下角用户工作区严禁通过 `send-keys` 注入任何未经许可的内容；
 3. 🚨 **必须提供命令退出码与铁证收口**：投射至观测台的任务，在主会话中声称“完成”前，必须通过 `capture_observer.sh` 读取日志并确认退出状态；
-4. 🚨 **优雅自愈原则**：若投递时目标 `$OBS_PANE` 已失效（被用户手动 `x` 关闭），自动降级为 `split-window` 切出新窗格并重新绑定，绝不报错卡死。
+4. 🚨 **优雅自愈原则**：若投递时目标 `$OBS_PANE` 已失效（被用户手动 `x` 关闭），自动调用 `cockpit_manager.py heal` 或降级 `split-window` 切出新窗格并重新绑定，绝不报错卡死；
+5. 🚨 **工兵舱生命周期自闭环**：通过 `spawn_worker.sh` 派发的临时工兵舱，任务结束必须调用 `reap_worker.sh` 安全回收。
