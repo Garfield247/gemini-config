@@ -164,6 +164,8 @@ flowchart LR
 | :--- | :--- | :--- |
 | **HTML/CSS/JS 静态页面** | `frontend-vanilla` | 语义化 HTML5、CSS Design Tokens/HSL 调色板/微动效、ES6+ 模块化 (早返回/handle* 命名/防御性 DOM)、SEO 三件套、WCAG AA 无障碍基线、性能优化 (WebP/IntersectionObserver/CLS 防抖)。 |
 | **React / Next.js / Vite 工程** | `react-nextjs` | Server Component 优先、TypeScript 严格类型 (禁 any)、React Hooks 规范、状态管理选型矩阵 (Zustand/TanStack Query/RHF)、next/image 性能优化、Hydration 排障武器库。 |
+| **Vue 3 / Nuxt 3 / Pinia 工程** | `vue3` | script setup 强制规范 (禁 Options API)、Composable 封装铁律 (use* 前缀/副作用清理)、Pinia Setup Store (storeToRefs 响应性)、响应式陷阱防范、Nuxt 3 性能优化 (LazyXxx/useFetch/Nitro)、Hydration 排障武器库。 |
+
 
 ### 🗄️ 基础设施与中间件存储架构 (Infrastructure & Middlewares)
 
