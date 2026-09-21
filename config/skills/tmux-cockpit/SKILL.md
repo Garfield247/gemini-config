@@ -85,57 +85,36 @@ fi
 
 ---
 
-# 3. 辅助自动化工具集 (Skill Scripts)
+# 3. 强类型 All-in-One 工具中枢 (`scripts/cockpit.py`)
 
-为了彻底杜绝在 Bash 中拼接命令时引发的复杂的单双引号、多行代码转义灾难，本技能随附开箱即用的工程级辅助脚本：
+本技能收敛为单一的 Python 3 零依赖强类型中枢脚本，**通过强类型 argv 数组原生免疫 Shell 单双引号、特殊字符与换行截断灾难**：
 
-### 3.1 投递观测台：`scripts/send_observer.sh`
 ```bash
-# 用法: send_observer.sh "<完整命令字符串>"
-~/.gemini/config/skills/tmux-cockpit/scripts/send_observer.sh "go test -v ./pkg/..."
-```
+COCKPIT="~/.gemini/config/skills/tmux-cockpit/scripts/cockpit.py"
 
-### 3.2 双向闭环屏幕捕获：`scripts/capture_observer.sh`
-```bash
-# 用法: capture_observer.sh [抓取行数，默认 30]
-~/.gemini/config/skills/tmux-cockpit/scripts/capture_observer.sh 50
-```
-> 💡 **核心价值**：外置任务执行完毕后，Agent 主动调用此脚本读取观测台最后 N 行日志，提取失败断言或错误栈直连 RCA 根因分析，实现真正的**双向闭环**。
+# 1. [标杆 1] 外置投递至观测台 (若观测台不存在则自动切屏自愈)
+$COCKPIT send "go test -v ./pkg/..."
 
-### 3.3 优雅中断与熔断：`scripts/interrupt_observer.sh`
-```bash
-# 用法: interrupt_observer.sh
-~/.gemini/config/skills/tmux-cockpit/scripts/interrupt_observer.sh
-```
-> 💡 **核心价值**：当观测台跑的微服务、长时间压测或网络连接卡死时，一键发送 `C-c` 信号温柔熔断，绝不影响主对话。
+# 2. [标杆 1] 双向读取观测台最后 N 行日志 (直连 RCA 根因排查)
+$COCKPIT capture 50
 
-### 3.4 状态栏 Toast：`scripts/toast.sh`
-```bash
-# 用法: toast.sh "<通知内容>"
-~/.gemini/config/skills/tmux-cockpit/scripts/toast.sh "全量压测已完成，QPS: 12500，P99: 18ms"
-```
+# 3. [标杆 1] 优雅熔断卡死任务 (发送两次 SIGINT)
+$COCKPIT interrupt
 
-### 3.5 [标杆 2] 动态工兵舱派发：`scripts/spawn_worker.sh`
-```bash
-# 用法: spawn_worker.sh <worker_name> "<command>"
-~/.gemini/config/skills/tmux-cockpit/scripts/spawn_worker.sh "stress-tester" "go run scripts/stress_tester/main.go -c 100"
-```
-> 💡 **核心价值**：借鉴 `agtx` 黑板模式，主控一键切出工兵窗格挂机执行并行任务，主控会话无需等待，保持思考流。
+# 4. [标杆 1] 状态栏高亮 Toast 交付广播
+$COCKPIT toast "🚀 E2E 场景测试 16/16 全量通过" 4000
 
-### 3.6 [标杆 2] 工兵舱日志回收与销毁：`scripts/reap_worker.sh`
-```bash
-# 用法: reap_worker.sh <pane_id>
-~/.gemini/config/skills/tmux-cockpit/scripts/reap_worker.sh "%25"
-```
-> 💡 **核心价值**：异步提取工兵舱最终输出产物后自动安全销毁窗格，实现资源零残留自闭环。
+# 5. [标杆 2] 动态派发工兵舱 (Worker Pane) 并行挂机攻坚
+$COCKPIT spawn "stress-tester" "go run scripts/stress_tester/main.go -c 500"
 
-### 3.7 [标杆 3] 声明式战斗舱管理与自愈中枢：`scripts/cockpit_manager.py`
-```bash
-# 1. 结构化 JSON 查看当前战斗舱全部窗格状态 (尺寸、PID、前台命令、活跃窗格)
-~/.gemini/config/skills/tmux-cockpit/scripts/cockpit_manager.py status
+# 6. [标杆 2] 提取工兵产物并安全销毁窗格
+$COCKPIT reap "%25" 30
 
-# 2. 智能拓扑自愈 (若观测台或窗格受损，秒级重建自愈)
-~/.gemini/config/skills/tmux-cockpit/scripts/cockpit_manager.py heal
+# 7. [标杆 3] 结构化 JSON 全景拓扑感知 (PID、尺寸、前台命令、活跃状态)
+$COCKPIT status
+
+# 8. [标杆 3] 智能拓扑自愈
+$COCKPIT heal
 ```
 
 ---
@@ -144,6 +123,6 @@ fi
 
 1. 🚨 **严禁在主交互舱跑长滚屏命令**：测试日志超过 50 行或常驻服务，严禁在主会话直接运行导致记忆与屏幕雪崩；
 2. 🚨 **严禁篡改用户主刀区**：左下角用户工作区严禁通过 `send-keys` 注入任何未经许可的内容；
-3. 🚨 **必须提供命令退出码与铁证收口**：投射至观测台的任务，在主会话中声称“完成”前，必须通过 `capture_observer.sh` 读取日志并确认退出状态；
-4. 🚨 **优雅自愈原则**：若投递时目标 `$OBS_PANE` 已失效（被用户手动 `x` 关闭），自动调用 `cockpit_manager.py heal` 或降级 `split-window` 切出新窗格并重新绑定，绝不报错卡死；
-5. 🚨 **工兵舱生命周期自闭环**：通过 `spawn_worker.sh` 派发的临时工兵舱，任务结束必须调用 `reap_worker.sh` 安全回收。
+3. 🚨 **必须提供命令退出码与铁证收口**：投射至观测台的任务，在主会话中声称“完成”前，必须通过 `$COCKPIT capture` 读取日志并确认退出状态；
+4. 🚨 **优雅自愈原则**：若投递时观测台已失效，自动调用 `$COCKPIT heal` 重建补位，绝不报错卡死；
+5. 🚨 **工兵舱生命周期自闭环**：通过 `$COCKPIT spawn` 派发的临时工兵舱，任务结束必须调用 `$COCKPIT reap` 安全回收。
