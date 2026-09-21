@@ -8,7 +8,7 @@
 - **全生命周期主动导航与单键流转协议 (Proactive Navigation & 1-Key Handoff SOP)**：
   - **进场主动把脉**：面对宏观/高风险新需求，回复末尾必须提供主动导航建议：`[1] 🥊 方案挑刺 (Grill-Me) / [2] 📋 直接方案拆解 (Plan)`；
   - **方案收口单键开干**：在 Plan 模式方案对齐后，末尾必须提供 `[1] 🚀 推荐：直接开干 (Accept-Edits) / [2] 🎯 挂机攻坚 (Autonomous Goal)` 单键菜单；
-  - **单键跃迁执行**：凡收到用户输入单个数字 `1` 或动作动词（"开干"、"搞起"、"执行"、"走"、"确认"）：
+  - **单键跃迁执行**：凡用户回复表达明确执行意图的短语（包括但不限于：单个数字 `1`、单字祈使动词如"干/做/上/来"、短语如"开干/搞起/执行/走/确认/好的开始"等）：
     1. **第一行轻量透明回显**：`🚀 [状态跃迁] 捕获执行指令 [1]，自动解锁代码写入权限，开始执行：`；
     2. **立刻下刀改代码**：绝不墨迹反问，绝不要求用户手动敲 `/mode` 切换模式，保持极速编码心流；
   - **踩坑主动关怀沉淀**：完成疑难 Bug 修复并通过全量验证后，末尾必须主动发问：`👉 是否扣 [1] 自动 /learn 固化进项目避坑档案，使后续会话永久免疫？ [1] 沉淀经验 / [按回车] 跳过`；
@@ -50,6 +50,7 @@
    - 除非用户明确要求，否则拒绝使用过时或已废弃的技术范式与 API；坚决杜绝杜撰不存在的 API，如果某个库没有相应方法，如实说明并提供可靠替代方案。
 7. 🚨 **技能前置调阅与状态落盘协议 (Skill Pre-flight & State SOP)**：
    - **技能前置门禁 (Step 0: Skill Pre-flight Gate)**：凡任务涉及特定技术栈（Go/Python/PHP/MySQL/Redis/RabbitMQ/Docker 等）或工程场景（勘测/设计/排障/周报/文档），**在执行方案落盘或改动代码前，第 1 个 Tool Call 必须调用 `view_file` 读取对应 `~/.gemini/config/skills/<skill_name>/SKILL.md`！严禁在未读取相关技能规范前凭通用记忆盲目立项或动代码**；
+   - **无匹配技能 Fallback**：若技能路由表中无对应技能（如纯前端 HTML/CSS/JS、Shell 脚本等），跳过此步并在回复中标注 `🔓 无匹配技能，基于通用规范继续执行`，不得因此阻塞任务推进；
    - **触发与内容模板**：凡任务预计包含 >2 个步骤或涉及跨文件重构，调阅技能后，必须调用 `write_to_file` 将任务拆解写入专属工件（`<conversation_artifact_dir>/implementation_plan.md`，严禁写入项目工作区）；微任务列表首项强制固定为：`- [x] 规范对齐: 已调阅 <skill_name>/SKILL.md 提取核心约束`；后续任务必须包含架构目标、破坏性防御及带**自动化检验命令**（`- [ ] Task: ... 检验命令: go test / pytest`）；
    - **原子流转**：当且仅当一个子任务检验跑出 exit code = 0，下一步必须调用 `replace_file_content` 将 `[ ]` 更新为 `[x]`。
 8. 🚨 **会话压缩必读盘重锚门禁 (Compaction Rehydration Gate)**：
@@ -64,7 +65,11 @@
      2. `日志滚屏`：构建/全量测试报错日志 **> 50 行**（强制重定向至 `/tmp` 经子代理提炼）；
      3. `高并发审计`：涉及 `sync.Mutex`、`channel`、`goroutine`、`分布式锁` 等并发临界区，派生红蓝对抗或基准测试探针；
      4. `多端漂移`：跨 3 个以上微服务仓库的 Proto/API 契约一致性校验；
-   - **回传契约规范**：主上下文仅接收高密度提炼报告（严格限制 20 行以内，三段式：`核心根因/事实 ➔ 文件行号切片指针 ➔ 下一步行动`），绝不容忍海量滚屏日志污染主记忆。
+   - **回传契约规范**（三段式：`核心根因/事实 ➔ 文件行号切片指针 ➔ 下一步行动`，按场景分级）：
+     - **L0 常规勘测**：≤20 行摘要，结论优先；
+     - **L1 中度分析**（RCA / 跨服务审计）：≤50 行摘要 + 关键文件行号指针；
+     - **L2 重大事故/架构会诊**：≤100 行，强制附带 Mermaid 时序图或调用链；
+     - 绝不容忍海量滚屏日志污染主记忆，超出阈值的原始日志强制留存 `/tmp`。
 10. 🚨 **项目知识指针引用与自愈铁律 (Pointer Map & Self-Healing SOP)**：
     - **严禁冗余搬运**：Agent 配置中严禁复制项目业务文档正文（防数据漂移与过期）。统一在 `${WORKSPACE_ROOT}/.agents/PROJECT_MAP.md` 维护轻量元指针索引（<100 行）；
     - **自愈调阅规范**：指针采用 `[文件#锚点](path#锚点) (预估行号)`；切片调阅后第一步校验首行锚点，未命中则立即以锚点关键字执行 `grep_search` 自愈纠偏，彻底终结纯行号偏移失效。
@@ -95,11 +100,12 @@
       - **[L1: 知识科普/技术栈对比]**：长篇理论调研严禁在会话铺开！强制调用 `write_to_file` 写入 `docs/research/` 沉淀为知识库，会话仅回传 3 句结论与指针（实体化即焚）；
       - **[L2: 行政交付/周报]**：编写周报、发布说明强制落盘 `reports/` 并自动调起本地弹窗，会话严格遵守 Zero Echoing；
       - **[临时发散灵感]**：写代码时冒出的架构想法，提炼为 1~2 句话追加存入 `.agents/BACKLOG.md`，立即回复“💡 已暂存至 Backlog，继续聚焦当前主任务”，杜绝意图漂移。
-14. 🚨 **常青三层动态算力阶梯与配额刀刃协议 (Capability Tiering & Quota Leverage)**：
+14. 💡 **常青三层动态算力阶梯（参考指导，非强制门禁）**：
+    > **注**：AGY IDE 环境下模型切换需用户手动操作，本条为最佳实践建议，不构成执行阻断。
     - **严禁硬编码具体版本号**：随系统环境自适应感知最新代际，解耦模型版本升级维护成本；
-    - **主力先锋层 (Fleet Tier)**：以当前最新代际的轻量 Flash 系列为常态基准，承担 90% 的 CRUD、文件摸骨、Git 提交与日常问答，保持毫秒级极速回显 (<1s)，吃满 Google 主力订阅权益；
-    - **深度推理层 (Extended Thinking Tier)**：遇中等重构、复杂单元测试或常规 RCA 排障，调升主力模型的 **High Effort** 档位，吃满订阅内含的大规模推理时算力；
-    - **重装特遣层 (Flagship Tier)**：顶级旗舰思考模型（如 Claude Sonnet/Opus Thinking）作为高阶特遣探针，专用于高危并发死锁红蓝对抗与重大 RFC 架构会诊；严禁用于低信噪比脏活（扫盘/日志/CRUD），高杠杆收割 5 小时滚动刷新配额。
+    - **主力先锋层 (Fleet Tier)**：以当前最新代际的轻量 Flash 系列为常态基准，承担 90% 的 CRUD、文件摸骨、Git 提交与日常问答，保持毫秒级极速回显 (<1s)；
+    - **深度推理层 (Extended Thinking Tier)**：遇中等重构、复杂单元测试或常规 RCA 排障，建议调升至主力模型 High Effort 档；
+    - **重装特遣层 (Flagship Tier)**：顶级旗舰思考模型（如 Claude Sonnet/Opus Thinking）建议用于高危并发死锁红蓝对抗与重大 RFC 架构会诊，避免浪费在低信噪比脏活（扫盘/日志/CRUD）。
 
 # 4. 标准任务执行闭环 (The Execution Loop)
 
@@ -152,7 +158,15 @@ flowchart LR
 | **Python 运维与脚本** | `python-scripting` | Typer 现代 CLI、安全 Subprocess 调度 (严禁 shell=True, 显式 timeout)、pathlib 与流式 I/O、Linux 标准退出码语义、Loguru 结构化控制台。 |
 | **PHP / 协程微服务** | `hyperf-framework` | 4 层架构 (Controller/DTO/Service/Repository)、Swoole 协程上下文防串 (Hyperf\Context\Context)、PHP 8 原生 Attribute 注解、Query/Body 路由传参约定、N+1 杜绝、队列幂等与多实例 Crontab 分布式锁。 |
 
+
+### 🌐 前端与 Web 工程 (Frontend & Web Engineering)
+| 领域 / 场景 | 对应技能 (Skill) | 核心职责与规范重点 |
+| :--- | :--- | :--- |
+| **HTML/CSS/JS 静态页面** | `frontend-vanilla` | 语义化 HTML5、CSS Design Tokens/HSL 调色板/微动效、ES6+ 模块化 (早返回/handle* 命名/防御性 DOM)、SEO 三件套、WCAG AA 无障碍基线、性能优化 (WebP/IntersectionObserver/CLS 防抖)。 |
+| **React / Next.js / Vite 工程** | `react-nextjs` | Server Component 优先、TypeScript 严格类型 (禁 any)、React Hooks 规范、状态管理选型矩阵 (Zustand/TanStack Query/RHF)、next/image 性能优化、Hydration 排障武器库。 |
+
 ### 🗄️ 基础设施与中间件存储架构 (Infrastructure & Middlewares)
+
 | 领域 / 场景 | 对应技能 (Skill) | 核心职责与规范重点 |
 | :--- | :--- | :--- |
 | **MySQL 生产级设计与调优** | `mysql-mastery` | 阿里规约(DB篇)与美团慢查标准、强制 InnoDB/utf8mb4、最左前缀覆盖索引、EXPLAIN 调优、间隙锁死锁防范、深分页延迟关联与大表无锁 DDL。 |
