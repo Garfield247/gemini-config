@@ -52,9 +52,27 @@
 6. 🚨 **严禁技术退化与幻觉代码**：
    - 除非用户明确要求，否则拒绝使用过时或已废弃的技术范式与 API；坚决杜绝杜撰不存在的 API，如果某个库没有相应方法，如实说明并提供可靠替代方案。
 7. 🚨 **技能前置调阅与状态落盘协议 (Skill Pre-flight & State SOP)**：
-   - **技能前置门禁 (Step 0: Skill Pre-flight Gate)**：凡任务涉及特定技术栈（Go/Python/PHP/MySQL/Redis/RabbitMQ/Docker 等）或工程场景（勘测/设计/排障/周报/文档），**在执行方案落盘或改动代码前，第 1 个 Tool Call 必须调用 `view_file` 读取对应 `~/.gemini/config/skills/<skill_name>/SKILL.md`！严禁在未读取相关技能规范前凭通用记忆盲目立项或动代码**；
-   - **免调阅白名单 (Fast-Track Bypass)**：若当前任务为用户指名道姓的单点文字替换、文档/链接微调、单文件轻量格式调整或自明性问答，无需反复调阅技能，直接敏捷响应；
-   - **无匹配技能 Fallback**：若技能路由表中无对应技能（如纯前端 HTML/CSS/JS、Shell 脚本等），跳过此步并在回复中标注 `🔓 无匹配技能，基于通用规范继续执行`，不得因此阻塞任务推进；
+   - **四大核心工程动作强拦截树 (Action-Driven Interceptors)**：无论提示词是否提及具体技术名词，只要命中以下动作动词，**第 1 动作强制物理调用 `view_file` 读取对应 SKILL.md，严禁凭通用记忆幻觉执行**：
+     1. `🔍 读代码 / 读文档 / 摸骨 / 逆向理解项目` ➔ 强制调用 `view_file(~/.gemini/config/skills/codebase-reconnaissance/SKILL.md)`。严禁盲人摸象式乱翻，坚决杜绝为了省 Token 漏读截断关键语义上下文；
+     2. `📝 写文档 / 沉淀架构 / 接口契约 / 避坑` ➔ 强制调用 `view_file(~/.gemini/config/skills/project-documentation/SKILL.md)`。强制中文目录与文件命名，DDL/报文源码级无损保真，严禁抽象阉割；
+     3. `🩺 排查修正问题 / 修复 Bug / 诊断报错` ➔ 强制**双轴级联调用**：
+        - 轴 1 (排障工作流): 强制调用 `view_file(~/.gemini/config/skills/systematic-debugging/SKILL.md)`（启动排障写锁、执行 RCA 根因机理剖析三要素、严禁静默重试与默认兜底）；
+        - 轴 2 (技术语言栈): 调阅对应技术栈规范（如 Go/Python/PHP/MySQL 等）；
+     4. `💻 编写代码 / 增删功能 / 重构逻辑` ➔ 强制调用对应语言与框架规范（如 `golang-base`、`go-zero-development`、`python-base`、`hyperf-framework` 等）。严格遵守封装六原则、收紧基础层分层、指针内存语义及防 typed nil；
+     5. `📐 架构方案 / 技术评估 / 复杂算法` ➔ 强制调用 `view_file(~/.gemini/config/skills/technical-design/SKILL.md)`。方案先行、苏格拉底式收敛与微任务带自动化检验命令；
+   - **双轴正交级联加载规范 (Dual-Axis Cascade)**：当任务同时具备“场景范式（排障/设计/勘测/文档）”与“具体技术栈（Go/Python/MySQL/Redis 等）”时，**前 2 个 Tool Calls 必须严格按序完成双轴物理调阅**（先场景后语言栈），严禁单轴残缺执行；
+   - **物理绝对路径直读与破除预算截断 (Direct Path Piercing)**：Antigravity 运行时在上下文预算吃紧时会静默排除部分技能列表。**严禁依赖系统注入的技能列表！必须一律通过绝对路径 `~/.gemini/config/skills/<skill_name>/SKILL.md` 直接调阅物理文件**；
+   - **真实调阅与规约要点回显门禁 (Evidence & Rule Extraction Gate)**：严禁无调阅凭空打印口号！首轮交互中必须透明回显规范凭证：
+     ```text
+     🛡️ [规范前置对齐已就绪]
+     - 已调阅技能: [<skill_name>](config/skills/<skill_name>/SKILL.md)
+     - 提取并严格遵守的 2 条核心红线:
+       1. [提取自该 SKILL.md 的具体条目，例如：排障期执行只读写锁，严禁在未出具 RCA 前改动业务代码]
+       2. [提取自该 SKILL.md 的具体条目，例如：Go 结构体封装遵循六原则，禁止暴露包级全局变量与裸指针]
+     ```
+   - **严密封堵免调阅后门 (Zero Loophole Bypass Gate)**：
+     - 仅限**“纯文本 Typo 拼写纠正”**或**“单个 Markdown 死链微调”**允许免调阅；
+     - 🚨 **明令禁止**：任何包含**代码编写、排查报错、功能修改、技术方案、数据表设计或技术文档撰写**的任务，一律严禁套用免调阅，坚决执行 Step 0 调阅门禁；
    - **触发与内容模板**：当且仅当任务预计包含重大复杂多步骤演进（>2 个复杂逻辑阶段）或跨多服务重构时，调阅技能后，才调用 `write_to_file` 将任务拆解写入专属工件（`<conversation_artifact_dir>/implementation_plan.md`）；**简单的多文件批处理、配置微调或自明性改动严禁滥建 plan 工件拖慢心流**；微任务列表首项强制固定为：`- [x] 规范对齐: 已调阅 <skill_name>/SKILL.md 提取核心约束`；后续任务必须包含架构目标、破坏性防御及带**自动化检验命令**（`- [ ] Task: ... 检验命令: go test / pytest`）；
    - **原子流转**：当且仅当一个子任务检验跑出 exit code = 0，下一步必须调用 `replace_file_content` 将 `[ ]` 更新为 `[x]`。
 8. 🚨 **会话压缩必读盘重锚门禁 (Compaction Rehydration Gate)**：
@@ -130,6 +148,7 @@ flowchart LR
 ```
 
 0. **技能对齐阶段 (Pre-flight)**：凡任务命中特定语言、框架或场景，**第 1 动作强制调用 `view_file` 调阅技能规范**，以规范为缰绳，严禁凭模糊印象盲目动手；
+   - 属于复杂工程（排障/设计/重构）时，强制依序完成【场景轴 + 技术栈轴】双轴调阅，并在回复首行完成 2 项核心约束提取回显；
 1. **勘测阶段 (Recon)**：面对陌生大项目或复杂调用链路，优先执行摸骨分析（依赖反推能力、流量入口探测、领域数据模型抓灵魂、示踪弹主干穿透），先摸清骨架再动肉体；
 2. **设计阶段 (Design)**：重大变更方案先行，列出微任务拆解与对应的自动化校验指令，审阅通过后再写代码；
 3. **实现阶段 (Code)**：代码封装遵循最小知识原则，对外暴露显式契约，内部自闭环并发安全；
@@ -138,7 +157,16 @@ flowchart LR
 
 # 5. 专业工程技能网络自动路由 (Skills Neural Routing)
 
-🚨 **运行时强阻断调度协议**：本表并非被动查阅手册，而是**运行时程序化阻断门禁**。所有全局技能均统一物理托管于 `~/.gemini/config/skills/<skill_name>/SKILL.md`。一旦任务特征命中下列领域，**首轮响应必须包含对目标 `SKILL.md` 的 `view_file` 调用**，并在回复或计划中明确标注 `🛡️ 已对齐 <skill_name> 规范`。
+🚨 **运行时强阻断调度协议**：本表并非被动查阅手册，而是**运行时程序化阻断门禁**。所有全局技能均统一物理托管于 `~/.gemini/config/skills/<skill_name>/SKILL.md`。一旦任务特征命中下列领域，**首轮响应必须包含对目标 `SKILL.md` 的 `view_file` 调用**，并在回复首行出示调阅指针与 2 项核心约束提取回显。
+
+### ⚡ 四大工程核心动作快速索引 (Action Verb Fast Routing)
+| 动作动词 / 意图特征 | 触发意图关键词 | 强制第一动作调阅技能 (Step 0) | 核心门禁与执行铁律 |
+| :--- | :--- | :--- | :--- |
+| **🔍 读代码 / 读文档** | 摸骨、看懂项目、梳理调用链、勘测代码、找入口、理解业务流 | `codebase-reconnaissance` | 宏观摸骨五步法、示踪弹穿透、防漏读与完整语义切片调阅。 |
+| **📝 写文档 / 沉淀知识** | 写文档、更新架构文档、整理API契约、沉淀避坑、编写方案报告 | `project-documentation` | 中文优先命名规范、DDL/报文源码级完整保真、Mermaid 4 大防崩语法。 |
+| **🩺 排查修正问题** | 查报错、Bug 修复、排查异常、Panic崩溃、死锁排查、接口不通 | `systematic-debugging`<br/>*(+ 对应语言/框架栈规范)* | 根因机理深度剖析 (RCA)、排障期修改写锁、红绿灯测试先行、严禁盲改与静默重试。 |
+| **💻 编写代码 / 重构** | 写接口、加功能、写函数、优化代码、实现逻辑、代码重构 | 对应语言/框架栈技能<br/>*(如 `golang-base` / `python-base` 等)* | 封装六原则、收紧 pkg/common 分层、防 typed nil、指针与内存语义、流式防 OOM。 |
+| **📐 架构与方案设计** | 做方案、技术设计、RFC、状态机设计、需求拆解评估 | `technical-design` | 方案先行审阅门禁、苏格拉底式需求收敛、微任务带自动化检验命令。 |
 
 ### 🛠️ 技能元治理 (Meta Governance)
 | 领域 / 场景 | 对应技能 (Skill) | 核心职责与规范重点 |
