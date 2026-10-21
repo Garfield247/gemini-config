@@ -50,6 +50,79 @@
 
 ---
 
+## 5.6 API 契约文件按领域单一职责拆分标准 (Modular .api Architecture)
+
+> 🚨 **核心工程铁律**：**严禁在单个 `.api` 文件中堆砌全部业务契约（上帝契约反模式）！必须遵循“入口纯导入 + 按端分目录 + 按领域单一职责”的三层模块化架构。**
+
+### 1. 契约工程分层拓扑标杆
+```text
+app/{service}/
+├── api.api                                    🔥 [主入口聚合根] (仅承载 syntax、info 与 import 语句)
+└── desc/                                      📁 [契约领域目录]
+    ├── common/                                ├── 公共字典与基础枚举结构 (common.api)
+    ├── admin/                                 ├── 管理后台领域 (按聚合根: account.api, report.api, phrase.api)
+    ├── account/                               ├── 坐席/员工工作台领域 (session.api, chat.api, settings.api)
+    ├── user/                                  ├── 访客/C 端用户领域 (chat.api, track.api)
+    ├── inner/                                 ├── 集群内部服务间调用契约 (company.api)
+    └── open/                                  └── 开放平台 OpenAPI 契约 (open.api)
+```
+
+### 2. 主入口文件纯导入原则 (Import-Only Pattern)
+主入口文件（如 `app/api-server/api.api`）必须保持极其轻量（行数通常 < 30 行），**严禁在主入口声明任何具体的 `type (...)` 结构体或 `service { ... }` 路由块**：
+```protobuf
+syntax = "v1"
+
+info (
+    title:   "统一 RESTful API 契约中枢"
+    desc:    "多端契约聚合入口，严禁在此文件手写业务接口与结构体"
+    version: "v1.0.0"
+)
+
+import "desc/common/common.api"
+import "desc/admin/account.api"
+import "desc/admin/report.api"
+import "desc/account/session.api"
+import "desc/user/chat.api"
+import "desc/inner/company.api"
+```
+
+### 3. 子契约按领域单一职责设计
+每一个 `desc/{端}/{domain}.api` 文件只负责单一聚合根业务，且包含其**专属 DTO 结构体**与**独立的 `@server` 配置**：
+```protobuf
+syntax = "v1"
+
+// 专属领域 DTO 类型定义
+type (
+    AccountDetailReq {
+        AccountId uint64 `json:"account_id,string"`
+    }
+    AccountDetailResp {
+        AccountId   uint64 `json:"account_id,string"`
+        Username    string `json:"username"`
+        JobNumber   string `json:"job_number"`
+    }
+)
+
+// 必须配置 group，且 group 命名必须严格与目录镜像对齐
+@server (
+    group:  admin_account
+    prefix: /web-api/v1/admin/account
+    jwt:    Auth
+)
+service api-server {
+    @doc "获取客服坐席详情"
+    @handler Detail
+    get /detail (AccountDetailReq) returns (AccountDetailResp)
+}
+```
+
+### 4. `@server(group)` 镜像映射铁律与架构收益
+1. **源码物理目录 1:1 镜像对齐**：`group: admin_account` 强制决定了 `goctl` 代码生成路径：
+   - `internal/handler/admin_account/detail_handler.go`
+   - `internal/logic/admin_account/detail_logic.go`
+   彻底终结了根目录下散落几百个 Handler 的“扁平混乱灾难”；
+2. **零 URL 破坏扇区 (Zero URL Blast Radius)**：业务变更只改动对应的 `desc/{端}/{domain}.api` 单一文件，多人并行协作 0 冲突，代码审查一眼即知；
+3. **安全易重构**：如需废弃或迁移某个子模块，只需注释主入口中对应的 `import` 即可完成整模块剔除。
 
 ---
 
