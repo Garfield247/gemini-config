@@ -7,42 +7,24 @@ description: >-
 
 # Agent 技能管理与自我进化治理工程规范 (Skill Manager)
 
-本技能定义了 Agent Skills 生态体系的元管理中枢、自我演进雷达、脚手架规范与渐进式手册索引。
+## 核心铁律与绝对红线 (Core Redlines)
+1. 🚨 **元认知雷达与主动提案门禁**：敏锐嗅探新技能孵化、滞后漏洞与排障经验；**严禁静默篡改**，任务闭环后出具卡片征询确认；
+2. 🚨 **普适性提纯过滤门禁 (Generalization Filter Gate)**：从实战项目提炼规约时，**坚决排除业务工程特定逻辑**，仅提炼跨场景通用、语言与框架本质的工程红线；
+3. 🚨 **量化预算与防臃肿脱水门禁 (Anti-Bloat & Token Hygiene)**：**主干 45~60 行，子手册 60~120 行**；坚决剔除教科书常识与散文化套话，示例代码严守 3~5 行核心骨架原则；
+4. 🚨 **规范脚手架与开源对标原则**：严禁闭门造车，创建前必须对标社区顶尖黑马；仓库命名统一采用 `agent-skill-<topic>`，彻底脱敏；
+5. 🚨 **中央索引、双机同步与 Git 闭环**：新技能联动更新 `agent-skills` 中央索引与 `gemini-config` 私有仓，显式精准暂存，严禁修改后裸奔交付。
 
----
+## 标准管理工作流 (Workflow SOP)
+1. **机会嗅探与普适性提纯**：识别技能盲区，执行“普适性三问”过滤业务特定噪音；
+2. **主动提案与开源对标**：出具演进提案卡片，扫描社区优秀实践并输出紧凑架构；
+3. **高熵编撰与脱敏审查**：按量化行数预算编写主干与子手册，消除私有信息与冗余废话；
+4. **多端同步与闭环审计**：推送到 GitHub 并在多端注册生效，定期运行 `wc -l` 巡检脱水。
 
-## 1. 核心铁律与绝对红线 (Core Redlines)
+## 渐进式专业参考手册 (Progressive Disclosure References)
+更深入的触发协议、脚手架规范与多端同步 SOP，按需调阅：
 
-1. 🚨 **元认知雷达与主动提案门禁**：
-   - 敏锐嗅探新技能孵化、既有技能滞后漏洞、排障经验升级契机；
-   - **严禁静默私自篡改**，必须在任务完成闭环后通过标准提案卡片征询用户确认。
-2. 🚨 **前置开源对标原则 (Mandatory Benchmarking)**：
-   - 坚决杜绝闭门造车，创建/重构 Skill 前必须扫描外部顶尖实践（SWE-bench, obra/superpowers, awesome-cursorrules）；
-   - 先出具《生态对标与吸收报告》获审阅后再落地。
-3. 🚨 **规范脚手架与 Progressive Disclosure 架构**：
-   - 主干 `SKILL.md` 控制在百行以内，长篇代码与反模式下沉至 `references/`；
-   - 仓库命名统一采用 `agent-skill-<topic>`；彻底脱敏内部专有信息。
-4. 🚨 **中央索引与双机同步闭环**：
-   - 新技能落地后必须联动更新 `agent-skills` 中央索引与 `gemini-config` 私有仓。
-
----
-
-## 2. 标准开发工作流 (Standard Workflow)
-
-1. **机会嗅探**：识别技能缺失或踩坑场景；
-2. **主动提案**：出具标准演进提案卡片；
-3. **开源对标**：扫描外部社区优秀标杆并编写精炼主干与子手册；
-4. **脱敏审查**：消除一切私有信息；
-5. **多端同步**：推送到 GitHub 并在多端注册生效。
-
----
-
-## 3. 渐进式专业参考手册 (Progressive Disclosure References)
-
-根据具体涉及的业务场景，**按需查阅 `references/` 目录下的专门规约**，严禁将全量子文档一次性无脑全部展开：
-
-| 场景模块 | 参考子文档 | 核心涵盖规范 |
+| 场景模块 | 子手册路径 | 核心涵盖规范 |
 | :--- | :--- | :--- |
-| **自我进化协议** | [01_self_evolution_protocol.md](references/01_self_evolution_protocol.md) | • 三大触发感知维度与标准提案卡片模板<br>• 一键闭环演进流水线 |
-| **脚手架与开源对标** | [02_scaffolding_and_benchmarking.md](references/02_scaffolding_and_benchmarking.md) | • 开源标杆吸收报告规范<br>• 技能标准脚手架目录结构与脱敏红线 |
-| **全生命周期与同步** | [03_lifecycle_sop_and_github_sync.md](references/03_lifecycle_sop_and_github_sync.md) | • 技能全生命周期 5 步闭环 SOP<br>• GitHub 建仓、中央索引库与双机私有仓同步 |
+| **自我进化与普适提纯** | [01_self_evolution_protocol.md](references/01_self_evolution_protocol.md) | 三大触发感知维度、主动提案卡片、实战经验普适性提纯三问门禁 |
+| **脚手架与防臃肿脱水** | [02_scaffolding_and_benchmarking.md](references/02_scaffolding_and_benchmarking.md) | 开源标杆对标规范、标准脚手架、量化行数预算与三大防反弹脱水红线 |
+| **全生命周期与巡检同步** | [03_lifecycle_sop_and_github_sync.md](references/03_lifecycle_sop_and_github_sync.md) | 技能生命周期五步闭环、双机私有仓同步、定期 `wc -l` 巡检脱水 SOP 与 Git 感知 |
