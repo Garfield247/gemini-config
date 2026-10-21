@@ -33,7 +33,7 @@ description: >-
 ## 2. 标准开发工作流 (Standard Workflow)
 
 1. **前置摸骨**：首读 `00_标准与规范/` 实体与枚举字典，查阅 `02_架构设计/` 时序流与状态机；
-2. **按需路由**：顺着 `.agents/PROJECT_MAP.md` 语义锚点指针精准切片查阅，自愈行号偏移；
+2. **按需路由**：顺着 `<project>/.agents/rules/`（如 `00_project_map.md`）语义锚点指针精准切片查阅，自愈行号偏移；
 3. **安全编码**：遵从规范编码并运行自动化测试取得铁证；
 4. **同频修改**：同步更新 `project_wiki/` 对应架构图、契约报文与 DDL 字段；
 5. **原子提交**：将业务代码与架构文档精准暂存（`git add <code_file> <doc_file>`）并提交闭环。
@@ -50,4 +50,4 @@ description: >-
 | **MADR 架构决策记录** | [02_madr_architectural_decision_records.md](references/02_madr_architectural_decision_records.md) | • MADR 标准架构决策记录结构<br>• 提议/采纳/废弃状态流转与否决权衡沉淀 |
 | **故障复盘与避坑档案** | [03_post_mortems_and_immunity_cases.md](references/03_post_mortems_and_immunity_cases.md) | • 高价值案例甄选门槛 (排障抗体)<br>• 根因剖析、反例对比与永久免疫标准模版 |
 | **Mermaid 防崩四大铁律** | [04_mermaid_four_zero_crash_rules.md](references/04_mermaid_four_zero_crash_rules.md) | • 菱形节点禁嵌套花括号、连线纯文本<br>• 文本双引号与精确节点 ID 安全时序图范式 |
-| **三态治理与元指针地图** | [05_three_tier_documentation_and_project_map.md](references/05_three_tier_documentation_and_project_map.md) | • 规则态 vs 知识库态 vs 瞬态工件三态模型<br>• PROJECT_MAP.md 章节语义锚点自愈规范 |
+| **三态治理与元指针地图** | [05_three_tier_documentation_and_project_map.md](references/05_three_tier_documentation_and_project_map.md) | • 规则态 vs 知识库态 vs 瞬态工件三态模型<br>• `<project>/.agents/rules/` 语义锚点自愈规范 |
