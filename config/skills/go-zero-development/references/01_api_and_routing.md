@@ -245,11 +245,6 @@ if user.Status != enums.UserStatusActive {
   - `*client/*.go`
 - **修复原则**：生成代码缺失字段或不符预期时，**严禁直接在生成文件中打补丁**，必须修改源契约（`.api` / `.proto` / DDL / 模板）后重新生成。
 
----
-
-
----
-
 # 12. RPC / zrpc 跨服务通信规范
 
 - **严禁跨服务直连异构数据库**：若某类数据归属外部服务，必须通过该服务的 RPC 客户端经由接口访问，严禁直连对方数据库查询；
@@ -265,4 +260,44 @@ if user.Status != enums.UserStatusActive {
     ```
 
 ---
+
+# 13. 严禁跨 Logic 相互调用与分层隔离铁律 (Strict Logic Isolation)
+
+> 🚨 **核心工程铁律**：**严禁在 Logic A 中实例化并直接调用 Logic B 的业务方法！**
+
+### 13.1 架构危害
+- **循环依赖与生命周期混乱**：极易引发包循环引用（Import Cycle），且各 Logic 内部的 Context 传递、事务边界与私有属性会被越权污染；
+- **破坏单一职责与排障黑盒**：一个请求穿透经过多个同级 Logic，排障堆栈混乱，日志链路断裂。
+
+### 13.2 规范化化解范式
+- **公共逻辑下沉**：多个 Logic 共同依赖的核心业务逻辑，必须下沉到：
+  1. 独立的子领域服务或 Helper 函数（如 `pkg/domain/...` 或 `internal/helper/...`）；
+  2. 持久化层 Model 扩展方法；
+  3. 统一挂载在 `ServiceContext` 中的单例客户端组件。
+
+```go
+// ❌ 错误反例：在 AuditLogic 中跨包 new 外部 Logic 调用
+import "myproject/internal/logic/admin"
+accountLogic := admin.NewGetAccountLogic(l.ctx, l.svcCtx)
+resp, err := accountLogic.GetAccount(&req) // ❌ 跨 Logic 强耦合！
+
+// ✅ 正确范式：统一调用下沉的公共组件或 ServiceContext 依赖
+account, err := l.svcCtx.AccountModel.FindOne(l.ctx, accountID) // ✅ 纯净无依赖
+```
+
+---
+
+# 14. API 契约严禁滥用裸 Map 铁律 (No-Arbitrary-Map Redline)
+
+> 🚨 **核心工程铁律**：**`.api` 契约文件的 Request 和 Response 中坚决禁止声明裸 `map[string]any` 或 `map[string]interface{}`！**
+
+### 14.1 事故机理与危害
+1. **摧毁单一真理源 (SSOT)**：弱类型 Map 导致接口出入参失去约束，前端与调用方无法推断准确数据结构；
+2. **线上运行时 Panic 隐患**：自动生成的 Go 代码退化为 `map[string]any`，业务层取值必须做类型断言（如 `data["id"].(string)`），一旦数据类型微调或为 nil 即刻触发 Panic 崩溃；
+3. **工具链与文档瘫痪**：Swagger / ApiPost 无法呈现具体字段字典，自动化 Mock 与强类型客户端 SDK 彻底失效。
+
+### 14.2 治理准则
+- **强制结构体化**：所有入参、出参、嵌套对象必须显式声明强类型 Struct；
+- **唯一豁免例外**：仅允许在对接三方未经标准化的动态 Webhook 回调场景下，在最外层暂存，且必须配备详细的字段备忘注释。
+
 

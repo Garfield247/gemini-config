@@ -34,3 +34,42 @@
 
 ## 3. Uber Go 接收者一致性原则
 只要一个类型的任意方法修改了内部状态或持有了 `sync.Mutex`，该类型的所有方法**统一使用指针接收者**，杜绝混用。
+
+---
+
+## 4. 更新接口非必传字段的“指针语义”与防零值误判 (Optional Fields)
+
+在执行部分字段更新（PATCH / Update）时，Go 结构体的默认零值特性（`int=0`, `bool=false`, `string=""`）极易引发脏数据覆盖灾难。
+
+### 4.1 典型踩坑场景
+```go
+// ❌ 错误示范：基础值类型无法区分“未传参”还是“传了零值”
+type UpdateUserReq struct {
+    UserID int64  `json:"user_id"`
+    Age    int    `json:"age"`    // 前端若未传，反序列化后为 0！
+    Status int    `json:"status"` // 前端若未传，反序列化后为 0！
+}
+// 业务代码若直接根据 age != 0 判断，将导致前端显式想设为 0 时无法更新；
+// 若直接全量 UPDATE，将导致未传递的字段被意外覆写为 0！
+```
+
+### 4.2 指针语义标准写法 (三态判定)
+可选更新字段在契约与结构体中**必须强制声明为指针类型**：
+```go
+// ✅ 正确范式：使用指针表达 nil (未提供) vs 非 nil (显式提供)
+type UpdateUserReq struct {
+    UserID int64   `json:"user_id"`
+    Age    *int    `json:"age"`    // nil: 不更新; 非nil: 显式更新为 *Age
+    Status *int    `json:"status"` // nil: 不更新; 非nil: 显式更新为 *Status
+}
+
+// 业务层精确消费范式
+updates := make(map[string]any)
+if req.Age != nil {
+    updates["age"] = *req.Age // 即使传 0 也能精准更新
+}
+if req.Status != nil {
+    updates["status"] = *req.Status
+}
+```
+

@@ -56,3 +56,24 @@ func KeyBy[K comparable, T any](items []T, keyFn func(T) K) map[K]T {
     return res
 }
 ```
+
+### 2.3 `pkg/util/stringx` (多字节与 Emoji 安全截断)
+- ❌ **直接按字节切片 `str[:30]`**：中文或 Emoji 码点会被从中间粗暴切断，产生乱码（）并导致 MySQL utf8mb4 插入异常；
+- ❌ **直接切片 `[]rune(str)[:30]`**：字符串长度不足 30 时触发 `panic: runtime error: slice bounds out of range`！
+- ✅ **标杆生产级实现**：
+```go
+package stringx
+
+// SafeTruncate 安全截断多字节 UTF-8 与 Emoji 字符串，防越界 Panic、防乱码残缺
+func SafeTruncate(s string, maxRunes int, suffix string) string {
+    if maxRunes <= 0 {
+        return ""
+    }
+    runes := []rune(s)
+    if len(runes) <= maxRunes {
+        return s
+    }
+    return string(runes[:maxRunes]) + suffix
+}
+```
+

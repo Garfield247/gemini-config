@@ -184,3 +184,37 @@ migrate-down:
 
 1. **显式 Context 传递**：所有 MongoDB 操作首个参数必须传递 `ctx`；
 2. **状态语义转换**：正确区分“数据不存在”与“系统故障”，将 `mongo.ErrNoDocuments` 转化为明确的业务 NotFound 状态。
+
+---
+
+## 7. 软删除、唯一键冲突与“原子复活 (Revival)”协议
+
+> 🚨 **核心工程铁律**：**严禁因为存在逻辑软删除就私自删除数据库物理唯一索引 (`UNIQUE KEY`)！新建实体若命中唯一键 1062 冲突且历史数据已软删除，必须触发“原子复活 (Revival)”协议！**
+
+### 7.1 冲突根因与架构选型机理
+- **MySQL 物理死锁矛盾**：在 InnoDB 中，`UNIQUE KEY` 是建立在物理行上的二级索引约束。若业务仅标记 `is_deleted = 1`，历史数据依然占用唯一索引槽位；
+- **业务死锁灾难**：当用户删除某条数据后，后续尝试重新创建同名实体时，MySQL 必将抛出 `Error 1062 (23000): Duplicate entry ... for key 'uk_...'`。用户在已删列表中看不到该数据，却无法重新创建，导致业务功能永久报废。
+
+### 7.2 原子复活协议 (Revival Protocol) 实施 SOP
+1. **防并发穿透硬防线**：表结构强制保留物理唯一索引（如 `uk_company_username(company_id, username)`），严禁移除物理唯一约束；
+2. **新建冲突智能捕获**：
+   - 插入数据时捕获 MySQL 1062 错误（`mysql.MySQLError.Number == 1062`）；
+   - 按唯一键反查命中冲突的物理行：
+     - 若该行 `is_deleted == 0`：说明业务真实重复，向用户抛出明确的“名称/编号已存在”业务错误；
+     - 若该行 `is_deleted == 1`：判定为**历史软删除冲突，立即激活“原子复活”协议**；
+3. **原子复活与属性覆写**：
+   - 抹除删除状态：设置 `is_deleted = 0`, `deleted_at = NULL`；
+   - 覆写最新业务字段：更新为当前请求的属性与配置；
+   - 审计责任人流转：**保留原始 `created_at` 与 `created_by`，将当前操作人记为 `updated_by`，`updated_at = NOW()`**。
+
+### 7.3 核心实体“审计六件套”标准 DDL
+```sql
+`created_at`  datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+`created_by`  bigint unsigned NOT NULL DEFAULT 0 COMMENT '创建人ID',
+`updated_at`  datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+`updated_by`  bigint unsigned NOT NULL DEFAULT 0 COMMENT '更新人ID',
+`deleted_at`  datetime DEFAULT NULL COMMENT '软删除时间戳',
+`is_deleted`  tinyint unsigned NOT NULL DEFAULT 0 COMMENT '逻辑删除标记: 0正常, 1已删除',
+KEY `idx_is_deleted` (`is_deleted`)
+```
+
