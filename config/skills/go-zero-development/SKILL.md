@@ -20,7 +20,13 @@ description: >-
 
 1. **既有项目代码是第一事实来源 (Primary Source of Truth)**：优先遵循并对齐当前项目已建立的代码组织架构与命名约定。
 2. **坚持 Go 与 go-zero 惯用模式 (Idiomatic Patterns)**：采用地道的 Go 语言语法与 go-zero 官方推荐的分层架构。
-3. **严守代码生成边界 (Generated Code Boundaries)**：尊重 `goctl` 的代码生成体系，自动生成的代码一律只读，坚决杜绝手工随意篡改。
+3. **严守代码生成边界与 Makefile 强制门禁 (Generated Code Boundaries & Makefile Gate)**：
+   - 🚨 **严禁在终端中直接执行任何裸 `goctl` 命令**（如 `goctl api go`、`goctl rpc proto`、`goctl model mysql`），杜绝手敲参数不一致导致的破坏性覆盖；
+   - **强制 Makefile 契约生成 SOP**：
+     1. **前置探测**：必须先检查仓库根目录是否存在 `Makefile` 并通过 `grep -E '^(api|rpc|gen)' Makefile` 锁定标准生成目标；
+     2. **统一调用**：强制通过 `run_command("make <target>")`（如 `make gen-api` 或 `make api`）执行生成；
+     3. **无 Makefile 兜底**：当且仅当仓库确实无 Makefile 时，才允许在向用户出具完整参数说明后降级调用 `goctl`；
+   - **自动生成的代码一律视为只读（Read-Only）**，坚决杜绝手工随意篡改。
 4. **拒绝上帝文件 (No God Files)**：严格执行单一职责原则，单文件建议 200~300 行，超过 500 行必须重构拆分；一个 API 接口严格对应一个独立 Logic 文件。
 5. **最小化非必要变更 (Minimal Changes)**：恪守原子化修改原则，坚决不做无关重构与大面积全库格式化。
 6. **保持向后兼容 (Backward Compatibility)**：除非用户明确要求破坏性变更，否则必须确保对外 API、RPC 与数据结构的向后兼容。
@@ -213,8 +219,8 @@ Model / Database (持久化层)
 ## 5.1 API 定义为单一事实来源 (Source of Truth)
 
 - 所有 HTTP 接口的输入、输出、路径及路由分组由 `.api` 文件唯一定义；
-- 遵循先改契约文件，**优先通过统一的 `Makefile`（底层标准化封装 `goctl`）执行生成**（杜绝手敲参数不一致的散装 `goctl` 命令），最后编写 Logic 业务的开发顺序；
-- **严禁手动编辑由 goctl 生成的 Handler / Types / Routes 文件**。
+- **契约生成标准开发顺序**：修改 `.api` 契约文件 ➔ 检索 Makefile 确认目标 ➔ **执行 `make <target>` 标准化生成（🚨 坚决禁止直接敲 `goctl api go`）** ➔ 编写 Logic 业务实现；
+- **严禁手动编辑由 goctl 生成的 Handler / Types / Routes 文件**（缺失字段或注解必须通过修改 `.api` 文件重新 `make` 生成）。
 
 ## 5.2 路由分层与路径规范
 - **外部公网路由**：面向外部终端、前端应用，统一携带版本前缀，如：
@@ -489,13 +495,16 @@ type ServiceContext struct {
 
 # 10. goctl 代码生成铁律 (goctl Guidelines)
 
-1. **Makefile 封装优先**：团队开发中禁止手动裸敲杂乱的 `goctl` 命令行参数，必须通过 `Makefile`（如 `make gen-api` / `make gen-model` / `make gen-rpc`）统一触发；
-2. **定制模板对齐**：使用 `./template` 本地定制模板，统一生成代码的文件命名风格（强制小写下划线 `snake_case`）；
-3. **安全 5 步流程**：
+1. 🚨 **坚决禁止裸跑散装 `goctl` 命令行**：团队开发中禁止手动裸敲杂乱且参数不一致的 `goctl` 命令行参数；
+2. **强制走 Makefile 标准化流水线**：
+   - 必须通过 `Makefile`（如 `make gen-api` / `make gen-model` / `make gen-rpc` 或 `make api`）统一触发；
+   - 动工前必须先调用 `grep -E '^(api|rpc|gen)' Makefile` 识别出项目已封装的真实 target 名称；
+3. **定制模板对齐**：使用 `./template` 本地定制模板，统一生成代码的文件命名风格（强制小写下划线 `snake_case`）；
+4. **安全 5 步流程**：
    - 检查 `goctl --version` 工具版本；
    - 检查 `git status --short` 工作区状态；
    - 确认待变更文件范围；
-   - 执行 `make gen-api` / `make gen-rpc`；
+   - 执行 `make <target>`（如 `make gen-api` / `make gen-rpc`）；
    - 立即执行 `git diff` 严格审查，确认无误抹除已有手工逻辑。
 
 ---
