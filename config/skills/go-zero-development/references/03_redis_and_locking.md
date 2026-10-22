@@ -39,69 +39,18 @@
 ```go
 package redisx
 
-import (
-	"fmt"
-	"strings"
-	"sync"
-)
+var globalPrefix = "myproj:app" // main.go 启动时通过 c.Redis.KeyPrefix 动态注入
 
-var (
-	globalPrefix = "myproj:app"
-	prefixMu     sync.RWMutex
-)
-
-// SetGlobalPrefix 服务启动加载配置时统一注入 (如 "myproj:dev:app")
-func SetGlobalPrefix(prefix string) {
-	prefixMu.Lock()
-	defer prefixMu.Unlock()
-	prefix = strings.TrimSuffix(prefix, ":")
-	if prefix != "" {
-		globalPrefix = prefix
-	}
-}
-
-func GetGlobalPrefix() string {
-	prefixMu.RLock()
-	defer prefixMu.RUnlock()
-	return globalPrefix
-}
-
-// BuildKey 底层通用多环境隔离键构造器
-func BuildKey(module, object string, identifiers ...any) string {
-	parts := []string{GetGlobalPrefix(), module, object}
-	for _, id := range identifiers {
-		parts = append(parts, fmt.Sprint(id))
-	}
+// BuildKey 底层通用构造器: 自动附着多环境前缀 {prefix}:{module}:{object}:{ids...}
+func BuildKey(module, object string, ids ...any) string {
+	parts := append([]string{globalPrefix, module, object}, toStr(ids)...)
 	return strings.Join(parts, ":")
 }
 
-// ---------------- 领域业务具名 Key 构造函数 (业务层唯一调用入口) ----------------
-
-// KeyRoute 在线长连接路由键
-func KeyRoute(role string, companyID, targetID any) string {
-	return BuildKey("route", role, companyID, targetID)
-}
-
-// KeyPresence 实时在线心跳键
-func KeyPresence(role string, companyID, targetID any) string {
-	return BuildKey("presence", role, companyID, targetID)
-}
-
-// KeyAccountStatus 客服状态键 (online/busy/offline/rest)
-func KeyAccountStatus(companyID, accountID any) string {
-	return BuildKey("account", "status", companyID, accountID)
-}
-
-// KeyLock 业务原子分布式锁键
-func KeyLock(business string, uniqueID any) string {
-	return BuildKey("lock", business, uniqueID)
-}
-```
-
-#### 服务初始化生命周期绑定 (`main.go` / `ServiceContext`)
-```go
-// 在服务启动初始化 ServiceContext 时一次性注入环境变量
-redisx.SetGlobalPrefix(c.Redis.KeyPrefix)
+// ---------------- 业务层唯一合法入口：具名工具方法 (严禁手写裸拼) ----------------
+func KeyPresence(role string, companyID, targetID any) string { return BuildKey("presence", role, companyID, targetID) }
+func KeyAccountStatus(companyID, accountID any) string        { return BuildKey("account", "status", companyID, accountID) }
+func KeyLock(business string, uniqueID any) string           { return BuildKey("lock", business, uniqueID) }
 ```
 
 ---

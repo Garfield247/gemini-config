@@ -32,94 +32,49 @@ flowchart LR
 ```go
 package enums
 
-import (
-	"database/sql/driver"
-	"encoding/json"
-	"fmt"
-	"strconv"
-)
-
 type AccountStatus uint8
 
 const (
-	AccountStatusUnknown AccountStatus = 0 // 必须保留 0 占位
+	AccountStatusUnknown AccountStatus = 0 // 0 必须保留为 Unknown 占位，防零值穿透
 	AccountStatusOnline  AccountStatus = 1
 	AccountStatusBusy    AccountStatus = 2
 	AccountStatusOffline AccountStatus = 3
 )
 
-// 1. 语义化英文输出 (API / Redis Key)
+// 1. 语义化标识与中文释义
 func (a AccountStatus) String() string {
 	switch a {
-	case AccountStatusOnline:  return "online"
-	case AccountStatusBusy:    return "busy"
-	case AccountStatusOffline: return "offline"
-	default:                   return "unknown"
+	case AccountStatusOnline: return "online"
+	case AccountStatusBusy:   return "busy"
+	default:                  return "unknown"
 	}
 }
+func (a AccountStatus) Desc() string { return map[AccountStatus]string{1: "在线", 2: "忙碌"}[a] }
 
-// 2. 中文业务描述
-func (a AccountStatus) Desc() string {
-	switch a {
-	case AccountStatusOnline:  return "在线"
-	case AccountStatusBusy:    return "忙碌"
-	case AccountStatusOffline: return "离线"
-	default:                   return "未知状态"
-	}
-}
-
-// 3. 多模宽容解析器 (支持 "online" 与 "1")
+// 2. 多模宽容解析器 (支持 "online" 字符串与数字 "1")
 func ParseAccountStatus(str string) AccountStatus {
-	switch str {
-	case "online":  return AccountStatusOnline
-	case "busy":    return AccountStatusBusy
-	case "offline": return AccountStatusOffline
-	default:
-		if val, err := strconv.Atoi(str); err == nil {
-			return AccountStatus(val)
-		}
-		return AccountStatusUnknown
-	}
+	if str == "online" { return AccountStatusOnline }
+	if val, err := strconv.Atoi(str); err == nil { return AccountStatus(val) }
+	return AccountStatusUnknown
 }
 
-// 4. JSON 序列化：输出英文小写标识
-func (a AccountStatus) MarshalJSON() ([]byte, error) {
-	return json.Marshal(a.String())
-}
-
-// 5. JSON 反序列化：双模兼容字符串与整型
+// 3. API 传输层 JSON 序列化 (输出英文 string) 与反序列化 (兼容 string 与 int)
+func (a AccountStatus) MarshalJSON() ([]byte, error) { return json.Marshal(a.String()) }
 func (a *AccountStatus) UnmarshalJSON(data []byte) error {
 	var str string
-	if err := json.Unmarshal(data, &str); err == nil {
-		*a = ParseAccountStatus(str)
-		return nil
-	}
+	if err := json.Unmarshal(data, &str); err == nil { *a = ParseAccountStatus(str); return nil }
 	var val uint8
-	if err := json.Unmarshal(data, &val); err == nil {
-		*a = AccountStatus(val)
-		return nil
-	}
+	if err := json.Unmarshal(data, &val); err == nil { *a = AccountStatus(val); return nil }
 	return fmt.Errorf("invalid AccountStatus: %s", string(data))
 }
 
-// 6. GORM / sqlx 驱动：写入 tinyint，读取支持 int64 与 []byte
-func (a AccountStatus) Value() (driver.Value, error) {
-	return int64(a), nil
-}
-
+// 4. 数据库存储驱动 (driver.Valuer 写入 tinyint, sql.Scanner 读取 int64/[]byte)
+func (a AccountStatus) Value() (driver.Value, error) { return int64(a), nil }
 func (a *AccountStatus) Scan(value any) error {
-	if value == nil {
-		*a = AccountStatusUnknown
-		return nil
-	}
 	switch v := value.(type) {
-	case int64:
-		*a = AccountStatus(v)
-	case []byte:
-		n, _ := strconv.Atoi(string(v))
-		*a = AccountStatus(n)
-	default:
-		return fmt.Errorf("cannot scan type %T into AccountStatus", value)
+	case int64:  *a = AccountStatus(v)
+	case []byte: n, _ := strconv.Atoi(string(v)); *a = AccountStatus(n)
+	default:     *a = AccountStatusUnknown
 	}
 	return nil
 }
@@ -129,45 +84,27 @@ func (a *AccountStatus) Scan(value any) error {
 
 ## 4. 高内聚业务谓词封装 (Domain Predicates)
 
-> 🚨 **核心红线**：严禁在 Logic 业务代码中散落裸数值判定（如 `if status == 1 || status == 2` ❌）！
-
-必须在枚举类型上直接提供领域语义方法：
+> 🚨 **核心红线**：严禁在 Logic 业务中书写裸数值比较（如 `if status == 1 || status == 2` ❌）！
 
 ```go
-// CanAcceptSession 坐席当前是否具备自动分流进线资格
-func (a AccountStatus) CanAcceptSession() bool {
-	return a == AccountStatusOnline
-}
-
-// IsAvailable 是否属于上班中 (在线或忙碌，非离线)
-func (a AccountStatus) IsAvailable() bool {
-	return a == AccountStatusOnline || a == AccountStatusBusy
-}
+// 必须在 enums 就地封装领域业务判定方法
+func (a AccountStatus) CanAcceptSession() bool { return a == AccountStatusOnline }
+func (a AccountStatus) IsAvailable() bool       { return a == AccountStatusOnline || a == AccountStatusBusy }
 ```
 
 ---
 
 ## 5. 全局枚举字典统一出口 (`/common/enums`)
 
-通过公共接口统一输出枚举元数据，彻底解耦前端硬编码：
+为解耦前端硬编码，通用模块提供 `{value, name, desc}` 元数据输出：
 
 ```go
-// DTO 定义
-type EnumItem struct {
-	Value int    `json:"value"` // 数据库整型值 (如 1)
-	Name  string `json:"name"`  // 传输语义标识 (如 "online")
-	Desc  string `json:"desc"`  // 中文展示标签 (如 "在线")
-}
-
-// Logic 聚合输出
-func (l *CommonEnumsLogic) CommonEnums() (*types.CommonEnumsResp, error) {
-	return &types.CommonEnumsResp{
-		AccountStatuses: []types.EnumItem{
-			{Value: int(enums.AccountStatusOnline), Name: enums.AccountStatusOnline.String(), Desc: enums.AccountStatusOnline.Desc()},
-			{Value: int(enums.AccountStatusBusy), Name: enums.AccountStatusBusy.String(), Desc: enums.AccountStatusBusy.Desc()},
-			{Value: int(enums.AccountStatusOffline), Name: enums.AccountStatusOffline.String(), Desc: enums.AccountStatusOffline.Desc()},
-		},
-	}, nil
+// CommonEnumsResp
+resp = &types.CommonEnumsResp{
+	AccountStatuses: []types.EnumItem{
+		{Value: int(enums.AccountStatusOnline), Name: enums.AccountStatusOnline.String(), Desc: enums.AccountStatusOnline.Desc()},
+		{Value: int(enums.AccountStatusBusy), Name: enums.AccountStatusBusy.String(), Desc: enums.AccountStatusBusy.Desc()},
+	},
 }
 ```
 
