@@ -72,7 +72,8 @@ Model / Remote RPC (数据存储 / 下游服务)
 | 领域模块 | 参考子文档 | 核心涵盖规范 |
 | :--- | :--- | :--- |
 | **API 与契约设计** | [01_api_and_routing.md](references/01_api_and_routing.md) | • 路由版本与动词规范<br>• 统一标准响应体与业务错误码体系<br>• 64 位整型防精度丢失 (`json:",string"`)<br>• RPC / zrpc 跨服务通信向前兼容 |
-| **数据库与持久化** | [02_database_and_gorm.md](references/02_database_and_gorm.md) | • 领域枚举强类型三层映射 (`pkg/enums/`)<br>• GORM 防注入、零值陷阱与事务闭包<br>• 数据库按月分表规范与冷启动自愈机制<br>• MongoDB 索引与查询规约 |
+| **数据库与持久化** | [02_database_and_gorm.md](references/02_database_and_gorm.md) | • GORM 防注入、零值陷阱与事务闭包<br>• 数据库按月分表规范与冷启动自愈机制<br>• 软删除与唯一键冲突原子复活协议<br>• goctl model 临时目录剥离与缓存一致性 |
+| **领域枚举与零值安全** | [08_domain_enums_system.md](references/08_domain_enums_system.md) | • 存储数值/代码强类型/外层语义化三层映射<br>• 二元 0/1 与多元从 1 开始零值安全两分法则<br>• 领域枚举标准六件套与 JSON/SQL 驱动实现<br>• 高内聚业务谓词封装与全系统字典出口 |
 | **高并发缓存与分布式锁** | [03_redis_and_locking.md](references/03_redis_and_locking.md) | • 环境感知 Key 命名空间 (`env:service:biz:id`)<br>• 强 TTL 约束与缓存三灾防范<br>• UUID + Lua 脚本原子安全分布式锁标准 |
 | **异步 Worker 与长连接网关** | [04_workers_and_gateway.md](references/04_workers_and_gateway.md) | • 批量异步削峰双触发刷盘流水线<br>• Redis ZSet 零 MySQL 慢查定时巡检引擎<br>• 单调递增 SeqID 发号器与冷启动自愈<br>• 客户端 3 步 ACK 闭环与互斥踢下线 |
 | **并发安全与错误处理** | [05_concurrency_and_errors.md](references/05_concurrency_and_errors.md) | • 防吞异常 5 大场景与标准化处置<br>• Context 上下文传递与强类型萃取 (`pkg/ctxdata`)<br>• Goroutine Panic 安全拦截与循环变量闭包捕获 |
