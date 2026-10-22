@@ -27,7 +27,7 @@ flowchart LR
 
 ## 3. 标准枚举精炼标杆范式 (`pkg/enums/`)
 
-以坐席在线状态 `AccountStatus` 为例，落地标准六件套（支持 JSON 双模与 SQL 驱动）：
+以坐席状态 `AccountStatus` 为例，实现强类型与协议/驱动契约（15 行核心骨架）：
 
 ```go
 package enums
@@ -35,62 +35,88 @@ package enums
 type AccountStatus uint8
 
 const (
-	AccountStatusUnknown AccountStatus = 0 // 0 必须保留为 Unknown 占位，防零值穿透
-	AccountStatusOnline  AccountStatus = 1
-	AccountStatusBusy    AccountStatus = 2
-	AccountStatusOffline AccountStatus = 3
+	AccountStatusUnknown AccountStatus = iota // 0 强制预留为 Unknown 占位，防零值击穿
+	AccountStatusOnline                       // 1
+	AccountStatusBusy                         // 2
+	AccountStatusOffline                      // 3
 )
 
 // 1. 语义化标识与中文释义
-func (a AccountStatus) String() string {
-	switch a {
-	case AccountStatusOnline: return "online"
-	case AccountStatusBusy:   return "busy"
-	default:                  return "unknown"
-	}
-}
-func (a AccountStatus) Desc() string { return map[AccountStatus]string{1: "在线", 2: "忙碌"}[a] }
+func (a AccountStatus) String() string { return map[AccountStatus]string{1: "online", 2: "busy", 3: "offline"}[a] }
+func (a AccountStatus) Desc() string   { return map[AccountStatus]string{1: "在线", 2: "忙碌", 3: "离线"}[a] }
 
-// 2. 多模宽容解析器 (支持 "online" 字符串与数字 "1")
-func ParseAccountStatus(str string) AccountStatus {
-	if str == "online" { return AccountStatusOnline }
-	if val, err := strconv.Atoi(str); err == nil { return AccountStatus(val) }
-	return AccountStatusUnknown
+// 2. API 传输层 JSON 序列化 (输出 string) 与双模反序列化 (兼容 string 与 int)
+func (a AccountStatus) MarshalJSON() ([]byte, error)   { return json.Marshal(a.String()) }
+func (a *AccountStatus) UnmarshalJSON(b []byte) error {
+	var s string
+	if err := json.Unmarshal(b, &s); err == nil { *a = ParseAccountStatus(s); return nil }
+	var n uint8
+	if err := json.Unmarshal(b, &n); err == nil { *a = AccountStatus(n); return nil }
+	return fmt.Errorf("invalid AccountStatus: %s", string(b))
 }
 
-// 3. API 传输层 JSON 序列化 (输出英文 string) 与反序列化 (兼容 string 与 int)
-func (a AccountStatus) MarshalJSON() ([]byte, error) { return json.Marshal(a.String()) }
-func (a *AccountStatus) UnmarshalJSON(data []byte) error {
-	var str string
-	if err := json.Unmarshal(data, &str); err == nil { *a = ParseAccountStatus(str); return nil }
-	var val uint8
-	if err := json.Unmarshal(data, &val); err == nil { *a = AccountStatus(val); return nil }
-	return fmt.Errorf("invalid AccountStatus: %s", string(data))
-}
-
-// 4. 数据库存储驱动 (driver.Valuer 写入 tinyint, sql.Scanner 读取 int64/[]byte)
+// 3. 数据库存储驱动契约 (driver.Valuer 写入 tinyint, sql.Scanner 读取 int64/[]byte)
 func (a AccountStatus) Value() (driver.Value, error) { return int64(a), nil }
-func (a *AccountStatus) Scan(value any) error {
-	switch v := value.(type) {
-	case int64:  *a = AccountStatus(v)
-	case []byte: n, _ := strconv.Atoi(string(v)); *a = AccountStatus(n)
+func (a *AccountStatus) Scan(v any) error {
+	switch val := v.(type) {
+	case int64:  *a = AccountStatus(val)
+	case []byte: n, _ := strconv.Atoi(string(val)); *a = AccountStatus(n)
 	default:     *a = AccountStatusUnknown
 	}
 	return nil
 }
+
+// 4. 高内聚业务谓词 (🚨 严禁在 Logic 业务层书写裸数字比较)
+func (a AccountStatus) CanAcceptSession() bool { return a == AccountStatusOnline }
+func (a AccountStatus) IsAvailable() bool       { return a == AccountStatusOnline || a == AccountStatusBusy }
 ```
 
 ---
 
-## 4. 高内聚业务谓词封装 (Domain Predicates)
+## 4. 与代码生成器深度搭配方案 (Gen Integration)
 
-> 🚨 **核心红线**：严禁在 Logic 业务中书写裸数值比较（如 `if status == 1 || status == 2` ❌）！
+### 4.1 GORM Gen 强类型映射配置 (`cmd/gen/generate.go`)
+通过 GORM Gen 的 `FieldType` 机制，将 MySQL 底层 `tinyint` 字段在代码生成期直接绑定为 `pkg/enums` 强类型：
 
 ```go
-// 必须在 enums 就地封装领域业务判定方法
-func (a AccountStatus) CanAcceptSession() bool { return a == AccountStatusOnline }
-func (a AccountStatus) IsAvailable() bool       { return a == AccountStatusOnline || a == AccountStatusBusy }
+package main
+
+import "gorm.io/gen"
+
+func main() {
+	g := gen.NewGenerator(gen.Config{
+		OutPath: "./pkg/query",
+		Mode:    gen.WithDefaultQuery | gen.WithQueryInterface,
+	})
+
+	// 核心: 将 tinyint 字段强类型绑定到枚举 (依赖 Value/Scan 接口实现无感转换)
+	g.ApplyBasic(
+		g.GenerateModel("app_accounts",
+			gen.FieldType("status", "enums.AccountStatus"),
+		),
+		g.GenerateModel("app_sessions",
+			gen.FieldType("status", "enums.SessionStatus"),
+			gen.FieldType("source_type", "enums.SourceType"),
+		),
+	)
+
+	g.Execute()
+}
 ```
+
+#### 生成收益与查询范式
+- **生成的实体 Struct**：字段直接为 `Status enums.AccountStatus`，业务代码天然享有 `account.Status.CanAcceptSession()` 领域方法；
+- **生成的类型安全查询**：
+  ```go
+  // 强类型安全查询，严禁裸写 Where("status = 1")
+  accounts, err := query.AppAccounts.WithContext(ctx).
+      Where(query.AppAccounts.Status.Eq(enums.AccountStatusOnline)).
+      Find()
+  ```
+
+### 4.2 goctl model 契约对齐方案
+- 在手写扩展层（`pkg/model/*_model.go`）中，自定义查询与更新方法入参强制使用强类型枚举（如 `UpdateStatus(ctx, id, status enums.SessionStatus)`），拒绝裸整型；
+- 在转换为 API DTO 时，直接利用 `status.String()` 赋值给契约响应字段。
 
 ---
 
@@ -99,7 +125,7 @@ func (a AccountStatus) IsAvailable() bool       { return a == AccountStatusOnlin
 为解耦前端硬编码，通用模块提供 `{value, name, desc}` 元数据输出：
 
 ```go
-// CommonEnumsResp
+// CommonEnumsResp 供前端启动时拉取字典，动态渲染下拉菜单与标签
 resp = &types.CommonEnumsResp{
 	AccountStatuses: []types.EnumItem{
 		{Value: int(enums.AccountStatusOnline), Name: enums.AccountStatusOnline.String(), Desc: enums.AccountStatusOnline.Desc()},
