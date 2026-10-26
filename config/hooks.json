@@ -12,5 +12,36 @@
         ]
       }
     ]
+  },
+  "go-zero-workflow-guard": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "./scripts/remind_go_zero_api.py",
+        "timeout": 10
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "write_to_file|replace_file_content|multi_replace_file_content",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./scripts/check_go_zero_generated.sh",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./scripts/check_go_zero_command.sh",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
   }
 }
