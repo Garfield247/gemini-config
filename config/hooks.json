@@ -1,0 +1,16 @@
+{
+  "go-anti-swallow-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "write_to_file|replace_file_content|multi_replace_file_content",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./scripts/check_go_swallow.sh",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
