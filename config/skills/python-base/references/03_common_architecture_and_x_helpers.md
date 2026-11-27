@@ -5,7 +5,7 @@
 ```text
 common/                       # 基础公共层根目录
 ├── enums/                    # [核心 1] 全局跨域业务枚举定义中心
-├── types/                    # [核心 2] 跨域纯类型契约、泛型与值对象 (Pydantic / Dataclass)
+├── schemas/                  # [核心 2] 跨域纯类型契约、泛型与值对象 (Pydantic / Dataclass，防遮蔽标准库 types)
 ├── exceptions/               # [核心 3] 全局统一业务异常体系与错误码
 ├── ctxdata/                  # [核心 4] 全异步/多线程安全上下文 (contextvars.ContextVar)
 ├── utils/                    # [核心 5] 通用无状态纯计算工具集 (方案 B: *x 扩展模块)
