@@ -9,6 +9,8 @@ set -euo pipefail
 PAYLOAD=$(cat)
 
 TARGET_FILE=$(echo "$PAYLOAD" | jq -r '
+  .toolCall.args.Path // 
+  .toolCall.args.path // 
   .toolCall.args.TargetFile // 
   .toolCall.args.targetFile // 
   empty
@@ -42,6 +44,12 @@ if [ "$IS_GENERATED" = true ]; then
   # 允许豁免：如果拟写入内容显式标注了豁免注释（// NOTE: force-edit-generated）
   CODE_CONTENT=$(echo "$PAYLOAD" | jq -r '
     [
+      .toolCall.args.Content,
+      .toolCall.args.content,
+      .toolCall.args.Replacement,
+      .toolCall.args.replacement,
+      (.toolCall.args.Edits[]?.Replacement),
+      (.toolCall.args.edits[]?.replacement),
       .toolCall.args.CodeContent,
       .toolCall.args.codeContent,
       .toolCall.args.ReplacementContent,

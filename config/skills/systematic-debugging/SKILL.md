@@ -2,6 +2,7 @@
 name: systematic-debugging
 description: >-
   生产级系统化 Bug 深度排查、根因定位 (Root Cause Analysis, RCA)、风险评估与原子修复工程规范技能。
+  当任务涉及排查报错、修复 Bug、线上故障诊断、测试失败定位或异常行为根因分析时自动激活。
   严格遵循按确定性与破坏面分流机制 (L0 确凿单模块缺陷直接修复验证 vs L1 多方案/高危变更写锁确认)、
   完成前铁证验证门禁 (Verification Evidence Gate)、杜绝静默添加重试或默认值兜底、
   红绿灯测试先行 (Red-Green-Refactor) 与最小破坏性原子修复验证标准。

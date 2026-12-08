@@ -2,6 +2,7 @@
 name: hyperf-framework
 description: >-
   PHP 8.1+ 与 Hyperf 3.1 协程微服务架构通用开发与工程规范技能。
+  当项目基于 PHP/Hyperf 或任务涉及 Swoole 协程微服务、Controller/Service/Repository 开发时自动激活。
   涵盖 Controller->DTO->Service->Repository 四层分层架构标准、Swoole 协程常驻内存安全红线 (Hyperf\Context\Context)、
   PHP 8 Attribute 原生注解规范、HTTP 路由与参数约定 (禁 URL Path 业务参数)、
   数据库事务边界与 N+1 查询杜绝、异步队列幂等与多实例 Crontab 分布式锁防护。

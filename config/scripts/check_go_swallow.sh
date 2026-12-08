@@ -11,6 +11,8 @@ PAYLOAD=$(cat)
 
 # 2. 提取拟写入的目标文件路径
 TARGET_FILE=$(echo "$PAYLOAD" | jq -r '
+  .toolCall.args.Path // 
+  .toolCall.args.path // 
   .toolCall.args.TargetFile // 
   .toolCall.args.targetFile // 
   empty
@@ -22,9 +24,15 @@ if [[ "$TARGET_FILE" != *.go ]]; then
   exit 0
 fi
 
-# 3. 提取拟写入的代码片段 (聚合 write_to_file / replace_file_content / multi_replace_file_content)
+# 3. 提取拟写入的代码片段 (聚合 write_file / edit_file / write_to_file / replace_file_content / multi_replace_file_content)
 CODE_CONTENT=$(echo "$PAYLOAD" | jq -r '
   [
+    .toolCall.args.Content,
+    .toolCall.args.content,
+    .toolCall.args.Replacement,
+    .toolCall.args.replacement,
+    (.toolCall.args.Edits[]?.Replacement),
+    (.toolCall.args.edits[]?.replacement),
     .toolCall.args.CodeContent,
     .toolCall.args.codeContent,
     .toolCall.args.ReplacementContent,

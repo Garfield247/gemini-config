@@ -39,9 +39,17 @@ def main():
             tool_calls = step.get("tool_calls", [])
             for tc in tool_calls:
                 name = tc.get("name", "")
-                if name in ("write_to_file", "replace_file_content", "multi_replace_file_content"):
+                if name in (
+                    "write_file",
+                    "edit_file",
+                    "write_to_file",
+                    "replace_file_content",
+                    "multi_replace_file_content",
+                ):
                     args = tc.get("args", {})
                     target_file = (
+                        args.get("Path") or
+                        args.get("path") or
                         args.get("TargetFile") or 
                         args.get("targetFile") or 
                         ""
@@ -63,7 +71,9 @@ def main():
             print(json.dumps({
                 "injectSteps": [
                     {
-                        "ephemeralMessage": reminder_text
+                        "systemMessage": {
+                            "systemMessage": reminder_text
+                        }
                     }
                 ]
             }, ensure_ascii=False))

@@ -1,6 +1,7 @@
 ---
 name: project-documentation
 description: >-
+  当任务涉及编写或同步技术/架构文档、project_wiki/docs 维护、时序图/状态机 Mermaid 绘制、ADR 或故障复盘文档时自动激活。
   人机双重视角项目技术文档体系、分类分层目录治理、00 号标准约束与红线第一法则、
   Diátaxis 四象限架构、MADR 架构决策记录、高价值 BUG 案例与深度避坑档案 (Post-Mortems)、
   渐进式披露 (Progressive Disclosure) 与 Mermaid 图表防崩渲染生产级规范技能。

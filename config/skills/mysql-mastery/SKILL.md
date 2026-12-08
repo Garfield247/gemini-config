@@ -2,7 +2,7 @@
 name: mysql-mastery
 description: >-
   MySQL 8.0 生产级架构设计、性能调优与并发锁治理技能。
-  基于阿里 Java 开发手册(数据库篇)、美团慢查优化与高性能 MySQL 最佳实践。
+  当任务涉及 MySQL 建表 DDL、SQL 编写、ORM 模型索引设计、慢查 EXPLAIN 调优或事务死锁排查时自动激活。
   涵盖 InnoDB 建表与字段规约 (强制 utf8mb4/NOT NULL/无符号自增主键)、索引设计黄金军规 (最左前缀/覆盖索引/EXPLAIN 调优)、
   事务与并发锁治理 (间隙锁 Next-Key Lock/死锁排查/长事务防范)、深分页延迟关联优化及大表无锁 DDL 规范。
 ---

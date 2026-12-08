@@ -47,8 +47,9 @@
      - 🟢 **L0 直接闭环通道（根因确凿且改动收敛）**：Typo 纠正、配置/注释微调，以及**通过只读勘测已拿到确凿代码证据、修复收敛在单模块内、且不涉及 API 契约/表结构 DDL/核心状态机定义变更**的常规缺陷 ➔ 免除写锁停顿，直接执行“原子修复 -> 编译/测试验证 -> 回显证据”一气呵成；
      - 🔴 **L1 写锁确认通道（多方案权衡或高危变更）**：存在多种修复路径需业务裁决、涉及表结构 DDL 或公共 API 契约变更、跨微服务状态机重构、根因尚不明确、或**连续 2 次尝试修复仍未通过测试** ➔ 强制挂起写锁；
    - **L1 写锁期规范**：在用户确认前禁止修改业务代码，仅允许只读勘测与复现，并向用户出具 **RCA 三要素**：`1. 故障机理 (精确到代码行/溢出/竞态)`、`2. 影响扇区 (波及的服务/接口/表)`、`3. 最小破坏性方案 (预估修改文件与备选权衡)`，经确认后解锁编码。
-5. 🚨 **环境感知与真实 API 铁律**：
-   - 动工前主动感知环境版本（检测 `go.mod`、`pyproject.toml`、`package.json` 等），自适应语法特性；严禁杜撰不存在的三方 API，库中无对应方法时如实说明并提供替代方案。
+5. 🚨 **环境感知、技能自动路由与真实 API 铁律 (Env & Auto-Skill Routing Gate)**：
+   - **免点名自动挂载技能**：无需用户显式指定 Skill，动刀前根据**任务意图**（排障修 Bug ➔ `systematic-debugging`；方案/架构设计 ➔ `technical-design`；陌生大仓摸底 ➔ `codebase-reconnaissance`；文档编写/同步 ➔ `project-documentation`；Git 分支/冲突/提交 ➔ `git-workflow-mastery`）与**目标代码栈特征**（`*.go` ➔ `golang-base` / `go-zero-development`；`*.py` ➔ `python-base` 及 `fastapi`/`crawler`/`scripting`；以及 SQL/Redis/MQ/Docker/Hyperf/Vue/React 等），**在读取业务源码的同一轮并行 `read_file` 加载匹配技能的 `SKILL.md`**，严禁凭预训练本能跳过本地技能裸写代码；
+   - **版本感知与真实 API**：主动检测 `go.mod`、`pyproject.toml`、`package.json` 等适配语法版本；严禁杜撰不存在的三方 API，库中无对应方法时如实说明并提供替代方案。
 6. 🚨 **完成即提交与微调合并 (Done Means Commit Gate)**：
    - 代码与文档修改完成且通过验证门禁后，主动执行 Git 提交闭环，强制使用显式文件精准暂存（`git add <file1> <file2>`），**严禁使用 `git add .` 或触碰当前会话未修改的存量 Dirty 文件**；
    - **连续微调防碎片化**：若处于同一需求的多轮连续微调追问中，优先使用 `git commit --amend` 将微调收敛至当前 Commit（未推送远端前提下），或待用户确认定稿后统一提交，保持 Git 历史整洁；提交后输出 Short Commit Hash 与提交说明。

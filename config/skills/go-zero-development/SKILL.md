@@ -1,7 +1,7 @@
 ---
 name: go-zero-development
 description: >-
-  Go 语言与 go-zero 高性能微服务架构通用开发与工程规范技能。
+  Go 与 go-zero 高性能微服务开发规范技能。当项目含 go-zero 依赖或任务涉及 *.api/*.proto 契约、goctl/Makefile 生成、Handler/Logic/SvcCtx/Model 开发时自动激活。
   涵盖 goctl 契约生成边界与 Makefile 强制门禁、API / gRPC RPC 设计、
   Handler / Logic / ServiceContext / Model 四层分层职责、
   GORM / MySQL 数据库与按月分表自愈、Redis 缓存与 Lua 分布式锁、
