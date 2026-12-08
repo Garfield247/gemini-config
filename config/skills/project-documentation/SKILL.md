@@ -16,7 +16,7 @@ description: >-
 ## 1. 核心铁律与绝对红线 (Core Redlines)
 
 1. 🚨 **人机三态正交文档治理门禁**：
-   - 第一态（AI 规则态：`.agents/rules/`，按需 Git 追踪，单文件 ≤ 200 行）；
+   - 第一态（AI 规则态：`<project>/AGENTS.md`，按需 Git 追踪，单文件 ≤ 200 行）；
    - 第二态（人类演进基线 / 目标态 SSOT：`project_wiki/` 或 `docs/`，必须 Git 追踪；存量割裂时经代码交叉核验动态纠偏）；
    - 第三态（瞬态/过程报告态：**禁止 Git 追踪**，优先写入系统会话专属隔离目录或 `/tmp/`；若项目已存在被忽略的 `.scratch/` 可写入，**严禁在团队仓库擅自篡改 `.gitignore` 制造无关 diff**）。
 2. 🚨 **代码-文档双向对齐与割裂自愈铁律 (Doc-Code Sync & Drift-Healing Gate)**：
@@ -35,7 +35,7 @@ description: >-
 ## 2. 标准开发工作流 (Standard Workflow)
 
 1. **前置核验**：广谱检索存量设计/状态机/字典文档，与现网源码交叉比对，识别历史割裂并按 L0/L1 分流；
-2. **按需路由**：顺着 `<project>/.agents/rules/` 语义锚点指针精准切片查阅，自愈行号偏移；
+2. **按需路由**：顺着 `<project>/AGENTS.md` 语义锚点指针精准切片查阅，自愈行号偏移；
 3. **安全编码**：遵从规范编码并运行自动化测试取得铁证；
 4. **自动同步与局部抚平**：原地更新受影响架构图、契约与 DDL，抚平改动扇区内历史失真（扇区外割裂仅预警不越界）；
 5. **原子提交**：将业务代码与架构文档精准暂存（`git add <code_file> <doc_file>`）并提交闭环。
@@ -52,4 +52,4 @@ description: >-
 | **MADR 架构决策记录** | [02_madr_architectural_decision_records.md](references/02_madr_architectural_decision_records.md) | • MADR 标准架构决策记录结构<br>• 提议/采纳/废弃状态流转与否决权衡沉淀 |
 | **故障复盘与避坑档案** | [03_post_mortems_and_immunity_cases.md](references/03_post_mortems_and_immunity_cases.md) | • 高价值案例甄选门槛 (排障抗体)<br>• 根因剖析、反例对比与永久免疫标准模版 |
 | **Mermaid 防崩四大铁律** | [04_mermaid_four_zero_crash_rules.md](references/04_mermaid_four_zero_crash_rules.md) | • 菱形节点禁嵌套花括号、连线纯文本<br>• 文本双引号与精确节点 ID 安全时序图范式 |
-| **三态治理与割裂自愈** | [05_three_tier_documentation_and_project_map.md](references/05_three_tier_documentation_and_project_map.md) | • 规则态/知识库态/瞬态三态模型与存量割裂自愈 SOP<br>• `<project>/.agents/rules/` 语义锚点自愈规范 |
+| **三态治理与割裂自愈** | [05_three_tier_documentation_and_project_map.md](references/05_three_tier_documentation_and_project_map.md) | • 规则态/知识库态/瞬态三态模型与存量割裂自愈 SOP<br>• `<project>/AGENTS.md` 语义锚点自愈规范 |
