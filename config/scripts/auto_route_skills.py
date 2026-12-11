@@ -8,11 +8,15 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Final
 
 MAX_READ_BYTES: Final[int] = 65536
+MAX_SYMBOL_FILE_BYTES: Final[int] = 32768
+MAX_SYMBOL_FILES: Final[int] = 120
+MAX_MAP_CHARS: Final[int] = 1000
 MAX_SUBDIRS_SCAN: Final[int] = 30
 IGNORED_DIRS: Final[frozenset[str]] = frozenset({
     ".git",
@@ -32,7 +36,51 @@ IGNORED_DIRS: Final[frozenset[str]] = frozenset({
     "antigravity",
     "antigravity-cli",
     "antigravity-ide",
+    "tests",
+    "test",
+    "__tests__",
+    "testdata",
+    "mocks",
+    "mock",
+    "migrations",
 })
+
+SHARED_TOP_DIRS: Final[tuple[str, ...]] = ("pkg", "common", "utils", "util", "shared", "lib", "helpers")
+SHARED_NESTED_DIRS: Final[tuple[str, ...]] = (
+    "internal/pkg",
+    "internal/common",
+    "src/utils",
+    "src/lib",
+    "src/hooks",
+    "src/composables",
+    "src/components",
+    "src/shared",
+    "app/Common",
+    "app/Utils",
+)
+SUPPORTED_SRC_EXTS: Final[frozenset[str]] = frozenset({
+    ".go", ".py", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".vue", ".php",
+})
+SKIP_FILE_SUFFIXES: Final[tuple[str, ...]] = (
+    "_test.go", "_test.py", ".test.ts", ".test.tsx", ".test.js", ".test.jsx",
+    ".spec.ts", ".spec.tsx", ".spec.js", ".spec.jsx", ".pb.go", ".gen.go", ".d.ts", ".min.js",
+)
+
+GO_EXPORT_RE: Final[re.Pattern[str]] = re.compile(
+    r"^(?:func\s+(?:\([^)]+\)\s*)?|type\s+)([A-Z]\w*)", re.MULTILINE
+)
+PY_ALL_RE: Final[re.Pattern[str]] = re.compile(r"__all__\s*=\s*[\[\(]([^\]\)]+)[\]\)]", re.DOTALL)
+PY_QUOTED_IDENT_RE: Final[re.Pattern[str]] = re.compile(r"['\"]([A-Za-z]\w*)['\"]")
+PY_DEF_RE: Final[re.Pattern[str]] = re.compile(r"^(?:async\s+def|def|class)\s+([A-Za-z]\w*)", re.MULTILINE)
+JS_EXPORT_RE: Final[re.Pattern[str]] = re.compile(
+    r"^export\s+(?:default\s+)?(?:async\s+)?(?:function\*?|class|const|let|type|interface|enum)\s+([A-Za-z_$]\w*)",
+    re.MULTILINE,
+)
+PHP_EXPORT_RE: Final[re.Pattern[str]] = re.compile(
+    r"^\s*(?:final\s+|abstract\s+)?(?:class|interface|trait|enum)\s+([A-Z]\w*)"
+    r"|^\s*public\s+static\s+function\s+([A-Za-z]\w*)",
+    re.MULTILINE,
+)
 
 
 def read_text_head(path: Path) -> str:
@@ -174,6 +222,167 @@ def detect_workspace_skills(workspace_roots: list[Path]) -> list[str]:
     return matched
 
 
+def _extract_symbols(path: Path, text: str) -> list[str]:
+    """按语言提取单文件公开导出的顶层函数、类型或组件名（过滤私有实现）。"""
+    ext = path.suffix.lower()
+    raw: list[str] = []
+    if ext == ".go":
+        raw = GO_EXPORT_RE.findall(text)
+    elif ext == ".py":
+        all_match = PY_ALL_RE.search(text)
+        if all_match:
+            raw = PY_QUOTED_IDENT_RE.findall(all_match.group(1))
+        else:
+            raw = PY_DEF_RE.findall(text)
+    elif ext in (".ts", ".tsx", ".js", ".jsx", ".mjs"):
+        raw = JS_EXPORT_RE.findall(text)
+    elif ext == ".vue":
+        if path.stem.lower() != "index":
+            raw = [path.stem]
+    elif ext == ".php":
+        for cls_name, fn_name in PHP_EXPORT_RE.findall(text):
+            ident = cls_name or fn_name
+            if ident and not ident.startswith("__"):
+                raw.append(ident)
+
+    deduped: list[str] = []
+    for name in raw:
+        if not name.startswith("_") and name not in deduped:
+            deduped.append(name)
+    return deduped
+
+
+def _walk_shared_files(base_dir: Path, limit: int) -> list[Path]:
+    """受控深度收集共享目录内的源码文件，跳过软链与测试桩防止 I/O 膨胀。"""
+    collected: list[Path] = []
+
+    def _walk(curr: Path, depth: int) -> None:
+        if depth > 4 or len(collected) >= limit:
+            return
+        try:
+            entries = sorted(curr.iterdir(), key=lambda p: p.name)
+        except OSError:
+            return
+        for entry in entries:
+            if len(collected) >= limit:
+                return
+            if entry.is_symlink() or entry.name.startswith("."):
+                continue
+            if entry.is_dir():
+                if entry.name not in IGNORED_DIRS:
+                    _walk(entry, depth + 1)
+            elif entry.is_file():
+                lower_name = entry.name.lower()
+                if (
+                    entry.suffix.lower() in SUPPORTED_SRC_EXTS
+                    and not lower_name.startswith("test_")
+                    and not lower_name.endswith(SKIP_FILE_SUFFIXES)
+                ):
+                    collected.append(entry)
+
+    _walk(base_dir, 0)
+    return collected
+
+
+def build_shared_symbol_map(workspace_roots: list[Path]) -> str:
+    """扫描工作区公共复用层（pkg/common/utils/components/hooks），生成紧凑导出符号快照。"""
+    shared_roots: list[tuple[Path, Path]] = []
+    seen_dirs: set[Path] = set()
+
+    for root in workspace_roots:
+        if not root.is_dir():
+            continue
+        # Agent 全局配置仓自身无需生成业务复用快照
+        if (root / "GEMINI.md").is_file() and (root / "config" / "skills").is_dir():
+            continue
+        for candidate in collect_candidate_dirs(root):
+            for rel in (*SHARED_NESTED_DIRS, *SHARED_TOP_DIRS):
+                target = candidate / rel
+                if not target.is_dir() or target.is_symlink():
+                    continue
+                # 防止已收录父目录（如 pkg）与子目录重复扫描，同时避免嵌套路径被外层遮蔽
+                try:
+                    resolved = target.resolve()
+                except OSError:
+                    continue
+                if any(resolved == prev or prev in resolved.parents for prev in seen_dirs):
+                    continue
+                seen_dirs.add(resolved)
+                shared_roots.append((root, target))
+
+    if not shared_roots:
+        return ""
+
+    src_files: list[tuple[Path, Path]] = []
+    for root, sdir in shared_roots:
+        remaining = MAX_SYMBOL_FILES - len(src_files)
+        if remaining <= 0:
+            break
+        for fpath in _walk_shared_files(sdir, remaining):
+            src_files.append((root, fpath))
+
+    # 工具箱 (*x / util / helper) 与 hooks/components 优先占用字符预算
+    priority_re = re.compile(r"(util|helper|[a-z]+x\b|hook|composable|component|errorx)", re.IGNORECASE)
+    src_files.sort(
+        key=lambda item: (
+            0 if priority_re.search(item[1].as_posix()) else 1,
+            item[1].as_posix(),
+        )
+    )
+
+    grouped: dict[str, list[str]] = {}
+    for root, fpath in src_files:
+        try:
+            with fpath.open("rb") as f:
+                content = f.read(MAX_SYMBOL_FILE_BYTES).decode("utf-8", errors="ignore")
+        except OSError:
+            continue
+        symbols = _extract_symbols(fpath, content)
+        if not symbols:
+            continue
+
+        try:
+            rel_path = fpath.relative_to(root).as_posix()
+            rel_dir = fpath.parent.relative_to(root).as_posix()
+        except ValueError:
+            continue
+
+        # Go 包与 Vue 组件目录按包/目录聚合；Python/TS/PHP 工具文件保留模块名以便精确导入
+        ext = fpath.suffix.lower()
+        if ext in (".go", ".vue") or fpath.stem in ("__init__", "index"):
+            key = rel_dir
+        else:
+            key = rel_path
+
+        bucket = grouped.setdefault(key, [])
+        for sym in symbols[:6]:
+            if sym not in bucket and len(bucket) < 12:
+                bucket.append(sym)
+
+    if not grouped:
+        return ""
+
+    entries: list[str] = []
+    used_chars = 0
+    omitted = 0
+    for key, syms in grouped.items():
+        item_str = f"{key}: {', '.join(syms)}"
+        if used_chars + len(item_str) + 3 > MAX_MAP_CHARS:
+            omitted += 1
+            continue
+        entries.append(item_str)
+        used_chars += len(item_str) + 3
+
+    if not entries:
+        return ""
+
+    suffix = f" (+{omitted} more)" if omitted > 0 else ""
+    return (
+        "【存量公共复用资产快照】新增工具函数或通用组件前必须优先复用以下存量导出符号"
+        f"（按需 read_file 查签名，严禁重复造轮子）：{' | '.join(entries)}{suffix}"
+    )
+
+
 def main() -> None:
     try:
         raw_input = sys.stdin.read()
@@ -189,24 +398,31 @@ def main() -> None:
 
         roots = [Path(p).expanduser() for p in raw_paths if isinstance(p, str) and p.strip()]
         skills = detect_workspace_skills(roots)
-        if not skills:
+        symbol_map = build_shared_symbol_map(roots)
+        if not skills and not symbol_map:
             print(json.dumps({"injectSteps": []}))
             return
 
-        skills_csv = ", ".join(skills)
-        routing_msg = (
-            f"【工作区技术栈自动嗅探路由】检测到当前工作区物理特征关联以下本地专业技能：[{skills_csv}]。\n"
-            "强制执行门禁：无需用户显式点名 Skill，凡本会话任务涉及上述对应语言/框架编码、SQL/缓存/MQ/容器变更、文档同步或 Git 操作，"
-            "必须在读取目标业务文件的同一轮并行调用 read_file 加载对应技能的 SKILL.md；"
-            "此外，排障修 Bug 任务自动叠加 systematic-debugging，技术方案设计自动叠加 technical-design，陌生大仓全局摸排自动叠加 codebase-reconnaissance。"
-        )
+        msg_parts: list[str] = []
+        if skills:
+            skills_csv = ", ".join(skills)
+            msg_parts.append(
+                f"【工作区技术栈自动嗅探路由】检测到当前工作区物理特征关联以下本地专业技能：[{skills_csv}]。\n"
+                "强制执行门禁：无需用户显式点名 Skill，凡本会话任务涉及上述对应语言/框架编码、SQL/缓存/MQ/容器变更、文档同步或 Git 操作，"
+                "必须在读取目标业务文件的同一轮并行调用 read_file 加载对应技能的 SKILL.md；"
+                "此外，排障修 Bug 任务自动叠加 systematic-debugging，技术方案设计自动叠加 technical-design，"
+                "代码审查/PR 评审/质量体检/技术债盘点自动叠加 code-review，陌生大仓全局摸排自动叠加 codebase-reconnaissance。"
+            )
+        if symbol_map:
+            msg_parts.append(symbol_map)
+
         print(
             json.dumps(
                 {
                     "injectSteps": [
                         {
                             "systemMessage": {
-                                "systemMessage": routing_msg,
+                                "systemMessage": "\n".join(msg_parts),
                             }
                         }
                     ]
