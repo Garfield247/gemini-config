@@ -66,7 +66,7 @@ def main():
                 "【go-zero 契约与构建提醒】检测到你刚刚编辑了 .api 契约文件。请务必遵循以下工程规范：\n"
                 "1. 严禁直接手动编辑由 goctl 自动生成的代码（如 internal/types/types.go、internal/handler/*）；\n"
                 "2. 严禁在终端直接裸跑 `goctl` 命令（如 `goctl api go`）；\n"
-                "3. 请查阅项目根目录下的 Makefile，通过执行 Makefile 中的标准构建命令（如 `make api` 或 `make gen-api`）重新生成契约代码。"
+                "3. 请确认所有出入参字段已标注行尾中文/枚举注释与路由 @doc，并查阅根目录 Makefile 执行标准生成命令（如 `make api` 或 `make gen-api`）同步更新契约代码。"
             )
             print(json.dumps({
                 "injectSteps": [
