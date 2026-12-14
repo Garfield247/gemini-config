@@ -51,7 +51,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "./scripts/check_go_zero_command.sh",
+            "command": "./scripts/check_go_zero_command.py",
             "timeout": 10
           }
         ]
