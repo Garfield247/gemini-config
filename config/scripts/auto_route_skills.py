@@ -322,7 +322,7 @@ def build_shared_symbol_map(workspace_roots: list[Path]) -> str:
             src_files.append((root, fpath))
 
     # 工具箱 (*x / util / helper) 与 hooks/components 优先占用字符预算
-    priority_re = re.compile(r"(util|helper|[a-z]+x\b|hook|composable|component|errorx)", re.IGNORECASE)
+    priority_re = re.compile(r"(util|helper|[a-z]+x\b|xhttp\b|hook|composable|component|errorx)", re.IGNORECASE)
     src_files.sort(
         key=lambda item: (
             0 if priority_re.search(item[1].as_posix()) else 1,
