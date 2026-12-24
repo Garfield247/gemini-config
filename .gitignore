@@ -24,6 +24,11 @@
 /config/skills/dingtalk-weekly-report/
 /config/skills/papercraft/
 /config/skills/lemo-animi/
+/config/skills/poster-hero/
+/config/skills/card-xiaohongshu/
+/config/skills/taste-skill/
+/config/skills/brand-extract/
+/config/skills/design-brief/
 /config/projects/
 __pycache__/
 *.py[cod]
