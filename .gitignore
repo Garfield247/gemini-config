@@ -22,6 +22,8 @@
 .DS_Store
 *.log
 /config/skills/dingtalk-weekly-report/
+/config/skills/papercraft/
+/config/skills/lemo-animi/
 /config/projects/
 __pycache__/
 *.py[cod]
