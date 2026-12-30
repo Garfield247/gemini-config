@@ -407,11 +407,9 @@ def main() -> None:
         if skills:
             skills_csv = ", ".join(skills)
             msg_parts.append(
-                f"【工作区技术栈自动嗅探路由】检测到当前工作区物理特征关联以下本地专业技能：[{skills_csv}]。\n"
-                "强制执行门禁：无需用户显式点名 Skill，凡本会话任务涉及上述对应语言/框架编码、SQL/缓存/MQ/容器变更、文档同步或 Git 操作，"
-                "必须在读取目标业务文件的同一轮并行调用 read_file 加载对应技能的 SKILL.md；"
-                "此外，排障修 Bug 任务自动叠加 systematic-debugging，技术方案设计自动叠加 technical-design，"
-                "代码审查/PR 评审/质量体检/技术债盘点自动叠加 code-review，陌生大仓全局摸排自动叠加 codebase-reconnaissance。"
+                f"【工作区技能自动路由】匹配技术栈技能：[{skills_csv}]"
+                "（意图叠加：排障->systematic-debugging | 设计->technical-design | 审查/体检/技术债->code-review | 摸底/讲解->codebase-reconnaissance）。\n"
+                "门禁：动刀或评审前，必须在读取目标源码同轮并行 read_file 加载对应 SKILL.md。"
             )
         if symbol_map:
             msg_parts.append(symbol_map)
