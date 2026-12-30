@@ -51,3 +51,4 @@ description: >-
 | **时间时区防坑与枚举法则** | [03_time_formatting_and_iota_enums.md](references/03_time_formatting_and_iota_enums.md) | • `ParseInLocation` 时区防偏移、自然日起止与 DB 纪元零值判定<br>• 二元 `0/1` vs 多元 `0=Unknown` 枚举法则、位掩码与 `FlexUint64` |
 | **指针、内存语义与预分配** | [04_pointers_and_memory_semantics.md](references/04_pointers_and_memory_semantics.md) | • 指针四大禁区、`typed nil` 陷阱、接收者一致性与 Update 三态指针<br>• 切片/Map 容量预分配、`strings.Builder` 与大数组子切片防驻留泄漏 |
 | **有界并发、资源与错误包装** | [05_concurrency_and_error_wrapping.md](references/05_concurrency_and_error_wrapping.md) | • 子协程 `GoSafe`、`errgroup.SetLimit`、Channel 所有权与防 Map 并发崩溃<br>• 句柄/Ticker 关闭、零 `_` 吞错 `%w` 包装与 `context.WithoutCancel` |
+| **编译优化、交叉编译与缓存** | [06_build_and_cross_compile.md](references/06_build_and_cross_compile.md) | • 交叉编译 `GOCACHE` 隔离与 3 GiB 超限自剪（防污染宿主机缓存）<br>• `-trimpath -ldflags="-s -w"`、`CGO_ENABLED=0` 与 `GOMODCACHE` 维护 |
