@@ -1,10 +1,7 @@
 ---
 name: vue3
 description: >-
-  Vue 3 Composition API + Nuxt 3 + Pinia 现代前端工程规范技能。
-  当任务涉及 Vue 3 组件开发、Nuxt 3 全栈应用、Pinia 状态管理或 Vue 生态 TypeScript 架构时自动激活。
-  涵盖 script setup 强制规范、Composition API 与 Composable 封装铁律、TypeScript 类型安全、
-  Pinia Setup Store 标准、Nuxt 3 目录架构与性能优化、响应式陷阱防范与排障武器库。
+  Vue 3 (<script setup>) + Nuxt 3 + Pinia + TypeScript 前端架构与 Composable 响应式规范。当任务涉及 Vue 3 组件、Pinia 或 Nuxt 3 开发时自动激活。
 ---
 
 # Vue 3 / Nuxt 3 / Pinia 现代前端工程规范 (Vue 3 Skill)

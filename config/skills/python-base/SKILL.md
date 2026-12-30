@@ -1,12 +1,7 @@
 ---
 name: python-base
 description: >-
-  现代 Python 3.10+ 核心开发规范技能（自适应环境版本）。当任务涉及任何 *.py 源码编写、重构、公共包封装、类型注解或数据结构处理时自动激活。
-  涵盖 Python 代码封装六大原则 (防 kwargs 穿透、显式 __all__、防原始类型偏执、上下文管理器资源治理)、
-  common/pkg 基础层分层架构标准 (一级分类收紧、二级按需嵌套与方案 B *x 扩展工具包)、
-  核心工具模块生产级标杆 (listx/dictx/strx/timex/convx)、时间格式化模板常量与时区感知、
-  现代常量与不可变数据规范 (typing.Final、StrEnum/IntEnum、@dataclass 冻结配置)、
-  默认可变参数避坑铁律、生成器流式防 OOM、异常链保留及 Pythonic 惯用法。
+  现代 Python 3.10+ 核心开发、common/*x 基础层架构与流式防 OOM 规范。当任务涉及任何 *.py 源码编写、重构、类型注解或公共包封装时自动激活。
 ---
 
 # 现代 Python 核心语言与基础层架构规范 (Python Base Skill)

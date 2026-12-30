@@ -1,11 +1,7 @@
 ---
 name: golang-base
 description: >-
-  地道 Go 1.20+ 核心开发规范技能（自适应 go.mod 版本）。当任务涉及任何 *.go 源码编写、重构、并发控制、错误处理或指针/切片操作时自动激活。
-  涵盖版本与标准库 slices/maps 优先感知、pkg 三分区架构与 *x 工具箱 (slicex/mapx/stringx/jsonx/timex)、
-  零值安全两分枚举 (二元 0/1 与多元 0=Unknown) 及 ParseInLocation 时区防坑、
-  指针四大禁区、typed nil 防护与可选更新三态指针、容量预分配与防子切片内存驻留、
-  子协程 GoSafe 防崩、errgroup.SetLimit 有界并发、Channel 所有权及零 _ 吞错 %w 因果链。
+  地道 Go 1.20+ 核心开发、pkg 三分区架构、*x 工具箱与并发内存安全规范。当任务涉及任何 *.go 源码编写、重构或并发错误处理时自动激活。
 ---
 
 # 地道 Go 语言核心开发与基础层架构规范 (Idiomatic Go Mastery Skill)

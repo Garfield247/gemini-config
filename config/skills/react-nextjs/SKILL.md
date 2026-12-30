@@ -1,11 +1,7 @@
 ---
 name: react-nextjs
 description: >-
-  React 18 + Next.js 15 (App Router) + Vite 现代前端工程规范技能。
-  当任务涉及 React 组件开发、Next.js 全栈应用、Vite SPA 工程或 TypeScript 前端架构时自动激活。
-  涵盖 App Router Server/Client Component 分层铁律、TypeScript 类型安全规范、
-  React Hooks 最佳实践、性能优化（Code Splitting/Suspense/缓存）、
-  状态管理选型矩阵、样式方案与调试排障武器库。
+  React 18 + Next.js 15 (App Router) + Vite + TypeScript 现代前端架构与性能优化规范。当任务涉及 React 组件、Hooks 或 Next.js 开发时自动激活。
 ---
 
 # React 18 / Next.js 15 / Vite 现代前端工程规范 (React & Next.js Skill)

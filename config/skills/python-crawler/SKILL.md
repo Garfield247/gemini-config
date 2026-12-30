@@ -1,10 +1,7 @@
 ---
 name: python-crawler
 description: >-
-  Python 3.10+ 网络爬虫、逆向解析、反反爬对抗与大规模数据采集工程规范技能。
-  当任务涉及网页抓取、接口协议逆向、httpx/curl_cffi 采集、Playwright 动态渲染或反爬代理池对抗时自动激活。
-  涵盖协议逆向优先原则、httpx 异步连接池与并发限流 (Semaphore)、Playwright 动态渲染与资源拦截优化、
-  TLS/JA3 指纹伪装 (curl_cffi)、代理池轮换、传输层瞬态退避重试 (Tenacity 白名单) 及强制 Docstring 请求/响应样例工程红线。
+  Python 3.10+ 协议逆向优先、httpx/curl_cffi 并发限流、Playwright 渲染与反爬采集规范。当任务涉及网页抓取、接口逆向或数据采集时自动激活。
 ---
 
 # Python 3.10+ 网络爬虫与数据采集工程规范 (Python Crawler Mastery Skill)

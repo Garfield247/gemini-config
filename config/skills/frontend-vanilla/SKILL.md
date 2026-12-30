@@ -1,10 +1,7 @@
 ---
 name: frontend-vanilla
 description: >-
-  HTML5/CSS3/Vanilla JavaScript 现代前端静态页面工程规范技能。
-  当任务涉及纯静态页面、Landing Page、管理后台原型、H5 营销页或无框架前端工程时自动激活。
-  涵盖语义化 HTML5 结构规范、现代 CSS 设计系统（变量/Flexbox/Grid/动效）、ES6+ 模块化编程范式、
-  SEO 最佳实践、WCAG 无障碍基线、性能优化铁律与调试排障武器库。
+  HTML5/CSS3/Vanilla JS 无框架前端工程规范。当任务涉及纯静态页面、Landing Page、管理后台原型或原生前端开发时自动激活。
 ---
 
 # HTML5 / CSS3 / Vanilla JS 现代前端工程规范 (Frontend Vanilla Skill)

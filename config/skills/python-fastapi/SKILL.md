@@ -1,11 +1,7 @@
 ---
 name: python-fastapi
 description: >-
-  Python 3.10+ 与 FastAPI 现代异步高并发 Web API 架构、防阻塞黄金法则、Pydantic v2 与统一业务异常工程规范技能。
-  当项目含 FastAPI/Pydantic 或任务涉及 Python 异步 Web API 路由、Schema 校验、依赖注入与异步 DB 会话开发时自动激活。
-  涵盖 Async/Await 事件循环防阻塞调度、统一响应封装 ({"code": 0, "msg": "ok", "data": ...})、
-  全局业务异常拦截 (BaseBusinessException, 拒绝笼统 500)、Pydantic v2 ConfigDict 校验规范、
-  依赖注入 (Annotated[..., Depends])、环境变量强绑定 (pydantic-settings) 及异步数据库 Session 生命周期管理。
+  Python 3.10+ 与 FastAPI 异步高并发 API、防事件循环阻塞、Pydantic v2 与统一异常规范。当项目含 FastAPI 或涉及异步 Web 路由与 DB 会话开发时自动激活。
 ---
 
 # FastAPI 现代异步高并发 Web 开发规范 (FastAPI Mastery Skill)
