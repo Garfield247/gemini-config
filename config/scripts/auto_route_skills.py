@@ -171,9 +171,10 @@ def detect_workspace_skills(workspace_roots: list[Path]) -> list[str]:
             joined_py = "\n".join(py_texts)
             if any(k in joined_py for k in ("fastapi", "starlette", "uvicorn")):
                 add_skill("python-fastapi")
-            if any(k in joined_py for k in ("curl_cffi", "playwright", "scrapy", "parsel", "beautifulsoup4")):
-                add_skill("python-crawler")
-            elif "httpx" in joined_py and "fastapi" not in joined_py:
+            if (
+                any(k in joined_py for k in ("curl_cffi", "playwright", "scrapy", "parsel", "beautifulsoup4"))
+                or ("httpx" in joined_py and "fastapi" not in joined_py)
+            ):
                 add_skill("python-crawler")
             if any(k in joined_py for k in ("typer", "click", "rich")) or (root / "scripts").is_dir():
                 add_skill("python-scripting")
@@ -201,12 +202,21 @@ def detect_workspace_skills(workspace_roots: list[Path]) -> list[str]:
         pkg_texts = [read_text_head(d / "package.json") for d in dirs if (d / "package.json").is_file()]
         if pkg_texts:
             joined_pkg = "\n".join(pkg_texts)
-            if '"vue"' in joined_pkg or '"nuxt"' in joined_pkg:
+            has_vue = '"vue"' in joined_pkg or '"nuxt"' in joined_pkg
+            has_react = '"react"' in joined_pkg or '"next"' in joined_pkg
+            has_ui_stack = any(
+                k in joined_pkg
+                for k in ("tailwind", "radix-ui", "arco-design", "element-plus", "ant-design", "shadcn")
+            )
+            if has_vue:
                 add_skill("vue3")
-            if '"react"' in joined_pkg or '"next"' in joined_pkg:
+            if has_react:
                 add_skill("react-nextjs")
+            if has_vue or has_react or has_ui_stack:
+                add_skill("ui-layout")
         elif has_file_with_suffix(dirs, ".html"):
             add_skill("frontend-vanilla")
+            add_skill("ui-layout")
 
         # 5. 容器化特征嗅探
         docker_files = ("Dockerfile", "docker-compose.yml", "docker-compose.yaml", "compose.yml", "compose.yaml")

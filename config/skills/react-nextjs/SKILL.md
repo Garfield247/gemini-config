@@ -34,7 +34,7 @@ description: >-
 1. **边界规划**：优先将页面拆解为服务端数据拉取层（RSC）与可交互交互叶子节点（Client Component）；
 2. **契约先行**：在 `types/` 中定义数据模型，结合 Zod 编写运行时校验 Schema；
 3. **状态分层**：局部状态使用 `useState`，服务端缓存使用 TanStack Query / fetch 缓存，跨组件全局状态使用 Zustand；
-4. **流式组装**：通过 `<Suspense fallback={<Loading />}>` 实现服务端并行流式渲染；
+4. **流式组装与排版**：通过 `<Suspense fallback={<Loading />}>` 并行流式渲染，弹窗/表格/筛选/工作台布局联动 `ui-layout` 排版红线；
 5. **验证交付**：运行 `npm run build` 或 `tsc --noEmit` 验证类型与打包完整性。
 
 ---

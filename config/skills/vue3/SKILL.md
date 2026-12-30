@@ -37,7 +37,7 @@ description: >-
 1. **类型先行**：在 `types/` 或组件顶部先定义 Props / Emit / Model 强类型契约；
 2. **逻辑内聚**：复杂状态与异步交互提取至独立 `composables/useXxx.ts` 并落实 `onUnmounted` 清理；
 3. **全局状态**：多组件共享状态统一接入 `stores/` 中的 Pinia Setup Store；
-4. **组件装配**：SFC 聚焦于 UI 视图绑定与事件调度；
+4. **组件装配与排版**：SFC 聚焦视图与事件调度，涉及弹窗/表格/筛选/工作台布局联动 `ui-layout` 排版红线；
 5. **验证交付**：运行 `npm run type-check` 或 `vue-tsc --noEmit`，确保零类型错误。
 
 ---

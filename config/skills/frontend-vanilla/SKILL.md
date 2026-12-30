@@ -35,7 +35,7 @@ description: >-
 
 1. **结构搭建**：按语义化地标编写纯粹的 HTML5 文档结构与 SEO Meta 标签；
 2. **样式注入**：在 `styles/tokens.css` 中确立 CSS 变量，再编写组件类名样式；
-3. **交互编排**：编写 ES6 模块化 JS，通过 `IntersectionObserver` 挂载动效，通过 `FormData` 异步提交；
+3. **交互与排版**：ES6 模块化 JS 挂载动效与 `FormData` 异步提交，涉及管理台弹窗/表格/筛选联动 `ui-layout` 排版红线；
 4. **性能验证**：检查 CLS < 0.1、LCP < 2.5s 及无内联样式污染。
 
 ---
