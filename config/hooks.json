@@ -15,7 +15,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "./scripts/check_go_swallow.sh",
+            "command": "./scripts/check_go_swallow.py",
             "timeout": 10
           }
         ]
@@ -36,7 +36,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "./scripts/check_go_zero_generated.sh",
+            "command": "./scripts/check_go_zero_generated.py",
             "timeout": 10
           },
           {

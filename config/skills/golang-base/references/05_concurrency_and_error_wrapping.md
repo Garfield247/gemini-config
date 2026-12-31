@@ -44,7 +44,7 @@ if err := g.Wait(); err != nil { return fmt.Errorf("batch fetch: %w", err) }
 
 ## 3. 零 `_` 吞错、错误因果链与 Context 生命周期
 
-1. **零空白标识符吞错（受 `check_go_swallow.sh` 刚性拦截）**：
+1. **零空白标识符吞错（受 `check_go_swallow.py` 刚性拦截）**：
    - 严禁使用 `_ :=` 或 `_, _ =` 静默丢弃 `error` 或重要返回值；确属无需消费的返回值必须在行尾显式标注 `// NOTE: 忽略原因...`；
    - 跨函数向上返回错误必须用 `fmt.Errorf("action [id=%d]: %w", id, err)` 包装上下文；错误断言强制用 **`errors.Is(err, target)` / `errors.As(err, &bizErr)`**，严禁用 `err == sql.ErrNoRows` 直接判等（无法穿透 `%w` 包装链）。
 2. **Context 传递与异步脱钩防断流**：

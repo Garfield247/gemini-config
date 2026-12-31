@@ -7,6 +7,7 @@
 # 仅放行需要多设备同步的核心规则与技能配置 (Whitelist)
 # ==========================================
 !/GEMINI.md
+!/README.md
 !/config/
 !/.gitignore
 
