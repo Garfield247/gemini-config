@@ -19,6 +19,9 @@
 /history/
 /tmp/
 /project_wiki/
+/config/mcp_config.json
+/config/config.json
+/config/post_mortems/
 .DS_Store
 *.log
 /config/skills/dingtalk-weekly-report/

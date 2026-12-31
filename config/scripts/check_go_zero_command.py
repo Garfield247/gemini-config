@@ -173,7 +173,7 @@ def _discover_makefiles(payload: dict, hinted_paths: list[Path]) -> list[Path]:
                 break
             curr = curr.parent
 
-    # 2. 对工作区根目录向下浅扫 2 层子目录（适配 多服务 等 Monorepo 布局）
+    # 2. 对工作区根目录向下浅扫 2 层子目录（适配多服务 Monorepo 布局）
     for root in ws_roots:
         try:
             if not root.is_dir():
